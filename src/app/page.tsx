@@ -129,7 +129,8 @@ function LinkedLabel({ label, links = [] }: { label: string; links?: { text: str
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-x-8 gap-y-2 py-5 sm:grid-cols-[9rem_1fr]">
+    // a row whose content renders nothing (Steam with no recent game) hides its label too
+    <div className="grid gap-x-8 gap-y-2 py-5 sm:grid-cols-[9rem_1fr] has-[>div:empty]:hidden">
       <span className="pt-0.5 text-sm text-muted-foreground">{label}</span>
       <div className="min-w-0">{children}</div>
     </div>
@@ -198,7 +199,7 @@ export default async function Page() {
   return (
     <>
       <BirthdayFireworks />
-      <main className="flex min-h-[100dvh] flex-col space-y-12 sm:space-y-14">
+      <div className="flex min-h-[100dvh] flex-col space-y-12 sm:space-y-14">
         <PersonSchema />
 
         {/* ─── HERO ─── */}
@@ -218,11 +219,6 @@ export default async function Page() {
                 <Reveal delay={REVEAL_DELAY * 1.5}>
                   <AgeCounter />
                 </Reveal>
-                <RevealText
-                  className="max-w-[600px] text-muted-foreground md:text-xl"
-                  delay={REVEAL_DELAY}
-                  text={DATA.description}
-                />
               </div>
               <Reveal delay={REVEAL_DELAY}>
                 <div className="profile-wrapper">
@@ -534,9 +530,7 @@ export default async function Page() {
                   </p>
                 </Row>
                 <Row label="Now playing">
-                  <div className="max-w-sm">
-                    <SteamNowPlaying />
-                  </div>
+                  <SteamNowPlaying />
                 </Row>
                 <Row label="Support">
                   <GitHubSponsors variant="compact" />
@@ -702,7 +696,7 @@ export default async function Page() {
             </div>
           </Reveal>
         </footer>
-      </main>
+      </div>
     </>
   );
 }

@@ -33,24 +33,18 @@ export default async function VideosPage() {
   const videos = await fetchYouTubeVideos();
 
   return (
-    <main className="flex flex-col min-h-[100dvh] space-y-10">
+    <div className="flex flex-col min-h-[100dvh] space-y-10">
       <BreadcrumbJsonLd items={[{ name: "Videos", href: "/videos" }]} />
       <section id="videos">
         <Reveal delay={REVEAL_DELAY}>
-          <div className="flex flex-col items-center justify-center space-y-4 text-center mb-8">
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl">
-                Latest Videos
-              </h1>
-              <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Watch my latest videos about software development and technology.
-              </p>
-            </div>
-          </div>
+          <h1 className="text-4xl sm:text-5xl">Videos</h1>
+          <p className="mb-10 mt-3 text-muted-foreground">
+            Videos about software development and technology.
+          </p>
         </Reveal>
-        
+
         <VideosList videos={videos} />
       </section>
-    </main>
+    </div>
   );
 }

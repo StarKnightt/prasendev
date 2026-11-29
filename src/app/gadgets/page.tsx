@@ -144,7 +144,7 @@ export default function GadgetsPage() {
   );
 
   return (
-    <main className="container max-w-5xl mx-auto px-4 py-12">
+    <div className="container max-w-5xl mx-auto px-4 py-12">
       <BreadcrumbJsonLd items={[{ name: "Gadgets", href: "/gadgets" }]} />
       <Suspense fallback={<GadgetSkeleton />}>
         <Reveal>
@@ -161,6 +161,6 @@ export default function GadgetsPage() {
           software={softwareContent}
         />
       </Suspense>
-    </main>
+    </div>
   );
 }

@@ -43,6 +43,11 @@ export function CommandPalette() {
   const [search, setSearch] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [copied, setCopied] = React.useState(false);
+  // ⌘ on Apple devices, Ctrl everywhere else; set after mount so SSR markup matches
+  const [modKey, setModKey] = React.useState("⌘");
+  React.useEffect(() => {
+    if (!/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)) setModKey("Ctrl");
+  }, []);
   const router = useRouter();
   const { setTheme, theme } = useTheme();
   const { enabled: soundEnabled, setEnabled: setSoundEnabled } = useSoundSettings();
@@ -385,7 +390,7 @@ export function CommandPalette() {
         <SearchIcon className="size-3" />
         <span>Search</span>
         <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-          <span className="text-xs">⌘</span>K
+          <span className="text-xs">{modKey}</span>K
         </kbd>
       </button>
 

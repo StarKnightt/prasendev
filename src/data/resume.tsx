@@ -1,8 +1,8 @@
 import { Icons } from "@/components/icons";
 import { LabFlaskIcon } from "@/components/motion/lab-flask-icon";
-import { HomeIcon, NotebookIcon, VideoIcon, FolderIcon, Settings, Wrench, Zap, SquareTerminal, Send, Triangle, Server, ArrowLeftRight } from "lucide-react";
-import { faReact, faNodeJs, faGitAlt, faTypescript, faTailwindCss, faDocker, faFigma, faGithub, faFirefoxBrowser, faBrave, faNotion, faPython, faJava, faJs, faHtml5, faCss3Alt, faCloudflare, faChrome, faApple } from "@fortawesome/free-brands-svg-icons";
-import { faLeaf, faPlug, faBolt, faDatabase, faCode } from "@fortawesome/free-solid-svg-icons";
+import { HomeIcon, NotebookIcon, VideoIcon, FolderIcon, SquareTerminal, Send, Triangle, Server, ArrowLeftRight } from "lucide-react";
+import { faReact, faNodeJs, faGitAlt, faTypescript, faTailwindCss, faDocker, faFigma, faGithub, faFirefoxBrowser, faBrave, faNotion, faPython, faJs, faCloudflare, faChrome, faApple } from "@fortawesome/free-brands-svg-icons";
+import { faLeaf, faBolt, faDatabase } from "@fortawesome/free-solid-svg-icons";
 import type { ReactNode } from "react";
 
 export type ProjectGroup = "products" | "lab" | "interactions";
@@ -39,26 +39,18 @@ export const DATA = {
   initials: "PN",
   url: "https://www.prasen.dev",
   location: "Odisha, India",
-  locationLink: "https://www.google.com/maps/place/odisha",
-  description:
-    "",
+  description: "Creative engineer. Games, videos and art built with AI.",
   summary:
     "**[[highlight:Creative engineer]]**. Making code alive: games, videos and art built with AI. Open to [**[[underline:creative engineering and DevRel roles]]**](mailto:hi@prasen.dev).",
 
   avatarUrl: "/prasen.webp",
-  // refresh periodically
-  stats: [
-    { value: "27", label: "paid placements on Outbuilt", href: "https://outbuilt.lol" },
-    { value: "155K+", label: "search impressions on Dateup", href: "https://dateup.in" },
-    { value: "1.2K+", label: "uses of my v0 templates", href: "https://v0.app/@starknightt" },
-  ],
   skills: [
     { name: "TypeScript", icon: faTypescript, category: "Languages" },
     { name: "JavaScript", icon: faJs, category: "Languages" },
     { name: "Python", icon: faPython, category: "Languages" },
     { name: "React", icon: faReact, category: "Frontend" },
     { name: "Next.js", customIcon: Icons.nextjs, category: "Frontend" },
-    { name: "TailwindCSS", icon: faTailwindCss, category: "Frontend" },
+    { name: "Tailwind CSS", icon: faTailwindCss, category: "Frontend" },
     { name: "Framer Motion", icon: faBolt, category: "Frontend" },
     { name: "Node.js", icon: faNodeJs, category: "Backend" },
     { name: "MongoDB", icon: faLeaf, category: "Backend" },
@@ -68,20 +60,6 @@ export const DATA = {
     { name: "Docker", icon: faDocker, category: "Tools" },
     { name: "Cursor", customIcon: Icons.cursor, category: "Tools" },
     { name: "Claude", customIcon: Icons.claude, category: "Tools" },
-  ],
-  setup: [
-    {
-      title: "Gears Used",
-      description: "Productivity tools and gadgets I use daily.",
-      href: "/gadgets",
-      icon: Settings,
-    },
-    {
-      title: "Tools I Use",
-      description: "Software and apps I code with daily.",
-      href: "/gadgets#tools",
-      icon: Wrench,
-    },
   ],
   tools: [
     {
@@ -1025,7 +1003,7 @@ export const DATA = {
       technologies: [
         "Three.js",
         "JavaScript",
-        "WebAudio API",
+        "Web Audio API",
         "Procedural Generation",
         "Claude",
       ],
@@ -1074,7 +1052,7 @@ export const DATA = {
         "React Three Fiber",
         "TypeScript",
         "GLSL Shaders",
-        "WebAudio API",
+        "Web Audio API",
         "Procedural Generation",
         "Claude",
       ],
@@ -1158,7 +1136,7 @@ export const DATA = {
         "GLSL Shaders",
         "Python",
         "NumPy",
-        "moderngl",
+        "ModernGL",
         "FFmpeg",
         "Claude Opus 5.5",
       ],
@@ -1452,7 +1430,7 @@ export const DATA = {
         "Next.js 16",
         "Three.js",
         "TypeScript",
-        "WebAudio API",
+        "Web Audio API",
         "GLSL Shaders",
         "Procedural Generation",
         "Claude Fable 5",
@@ -1609,7 +1587,7 @@ export const DATA = {
         "Next.js",
         "Supabase",
         "TypeScript",
-        "TailwindCSS",
+        "Tailwind CSS",
         "xAI Grok",
         "OpenAI",
         "Dodo Payments",
@@ -1635,7 +1613,7 @@ export const DATA = {
       technologies: [
         "Rust",
         "Tauri",
-        "Typescript",
+        "TypeScript",
         "CSS",
         "Vite",
         "Git",
@@ -1672,11 +1650,11 @@ export const DATA = {
       technologies: [
         "Next.js",
         "Git",
-        "TailwindCSS",
-        "Framer-motion",
+        "Tailwind CSS",
+        "Framer Motion",
         "TypeScript",
-        "Imagekit",
-        "shadcnUI",
+        "ImageKit",
+        "shadcn/ui",
         "DreamStudio",
         "Stability AI",
       ],
@@ -1713,7 +1691,7 @@ export const DATA = {
         "Next.js",
         "CSS 3D Transform",
         "SoundCloud Widget API",
-        "Modern-Javascript",
+        "JavaScript",
         "Vercel",
         "Git",
       ],
@@ -1732,30 +1710,6 @@ export const DATA = {
       image: "/projects/3d-carousel.webp",
       video:
         "https://video.gumlet.io/6745e593080b60408ca085f7/67912b93d696a7af3b2e38ef/download.mp4",
-    },
-  ],
-  hackathons: [
-    {
-      title: "Smart India Hackathon 2022",
-      dates: "March 23rd - 25th, 2022",
-      location: "Bhubaneswar, India",
-      description:
-        "Built 'EducationX' - an e-learning portal with free and premium educational content. Implemented user authentication, course management, and payment integration.",
-      image:
-        "/smart-india-hackathon.webp",
-      mlh: "https://github.com/Synchrotek/E-LearningX",
-      links: [],
-    },
-    {
-      title: "Smart India Hackathon 2023",
-      dates: "December 19th - 23rd, 2023",
-      location: "Bhubaneswar, India",
-      description:
-        "Built 'NexusLink' - a real-time collaborative coding platform with multi-user editing, integrated chat, and project management features using WebSockets.",
-      image:
-        "/logo.webp",
-      mlh: "https://nexuslink01v.netlify.app/",
-      links: [],
     },
   ],
 } as const;

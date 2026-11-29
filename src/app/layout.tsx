@@ -159,7 +159,7 @@ export default function RootLayout({
           >
             <SoundProvider>
               <TooltipProvider delayDuration={0}>
-                {children}
+                <main id="main">{children}</main>
                 <Navbar />
                 <CommandPalette />
                 <BackToTop />
