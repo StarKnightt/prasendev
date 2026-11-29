@@ -551,12 +551,12 @@ export const DATA = {
     {
       title: "Paper Snow",
       tagline: "The morning after the first snow, in a little town made entirely of paper. Build a snowman and wake the town.",
-      href: "https://starknightt.github.io/paper-snow/",
+      href: "https://wavedash.com/games/paper-snow",
       dates: "November 2026",
       active: true,
       group: "lab",
       play: {
-        url: "https://starknightt.github.io/paper-snow/",
+        url: "https://wavedash.com/games/paper-snow",
         mode: "external",
         note: "Keyboard and mouse, or touch on a phone.",
       },
@@ -571,7 +571,7 @@ export const DATA = {
       links: [
         {
           type: "Website",
-          href: "https://starknightt.github.io/paper-snow/",
+          href: "https://wavedash.com/games/paper-snow",
           icon: <Icons.globe className="size-3" />,
         },
         {
@@ -590,12 +590,12 @@ export const DATA = {
     {
       title: "Firefly Jar",
       tagline: "A summer evening in a meadow with a glass jar. Catch twenty fireflies before night falls, then let them go.",
-      href: "https://starknightt.github.io/firefly-jar/",
+      href: "https://wavedash.com/games/firefly-jar",
       dates: "November 2026",
       active: true,
       group: "lab",
       play: {
-        url: "https://starknightt.github.io/firefly-jar/",
+        url: "https://wavedash.com/games/firefly-jar",
         mode: "external",
         note: "Keyboard and mouse, or touch on a phone. About five minutes, sound on.",
       },
@@ -611,7 +611,7 @@ export const DATA = {
       links: [
         {
           type: "Website",
-          href: "https://starknightt.github.io/firefly-jar/",
+          href: "https://wavedash.com/games/firefly-jar",
           icon: <Icons.globe className="size-3" />,
         },
         {
