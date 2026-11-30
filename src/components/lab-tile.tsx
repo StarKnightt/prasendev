@@ -75,14 +75,11 @@ export function LabTile({ title, href, tagline, description, technologies, links
         </Link>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <Link
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="truncate text-sm font-medium tracking-tight"
-        >
-          {title}
-        </Link>
+        <h3 className="min-w-0 truncate text-sm font-medium tracking-tight">
+          <Link href={href} target="_blank" rel="noopener noreferrer">
+            {title}
+          </Link>
+        </h3>
         {model && (
           <span className="shrink-0 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
             {model}

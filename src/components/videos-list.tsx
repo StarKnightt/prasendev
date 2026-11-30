@@ -41,6 +41,18 @@ export function VideosList({ videos }: VideosListProps) {
     return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
   });
 
+  if (videos.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Videos could not be loaded right now.{" "}
+        <a href="https://youtube.com/@prasendev" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+          Watch them on YouTube
+        </a>
+        .
+      </p>
+    );
+  }
+
   return (
     <>
       <Reveal delay={REVEAL_DELAY}>

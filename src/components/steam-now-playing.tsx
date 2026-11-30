@@ -116,7 +116,7 @@ export function SteamNowPlaying() {
       href={data.profileUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group relative flex w-full overflow-hidden rounded-xl border bg-card shadow-sm transition-all dark:bg-card/30 dark:shadow-none duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
+      className={`group relative flex w-full max-w-sm overflow-hidden rounded-xl border bg-card shadow-sm transition-all dark:bg-card/30 dark:shadow-none duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
         isPlaying
           ? "border-emerald-500/30 hover:border-emerald-500/50 hover:shadow-emerald-500/5"
           : "border-border hover:border-foreground/20 dark:border-border/60 dark:hover:border-border"
