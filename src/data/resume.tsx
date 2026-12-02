@@ -597,6 +597,8 @@ export const DATA = {
         },
       ],
       image: "/projects/golden-line.webp",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b107bd538c3adece8fb0580/main.mp4",
+      poster: "/projects/golden-line.webp",
     },
     {
       title: "Paper Snow",
