@@ -527,6 +527,48 @@ export const DATA = {
       poster: "/projects/kite.webp",
     },
     {
+      title: "The Golden Line",
+      tagline: "An endless steam train ride from golden hour to dusk, through fields, forest, tunnels and over a stone viaduct.",
+      proof: "235K views on X",
+      href: "https://wavedash.com/games/the-golden-line",
+      dates: "December 2026",
+      active: true,
+      group: "lab",
+      play: {
+        url: "https://wavedash.com/games/the-golden-line",
+        mode: "external",
+        note: "Desktop GPU with WebGPU, keyboard and mouse. About ten seconds to build the world on first load.",
+      },
+      description:
+        "An endless steam train ride through European-style countryside, from golden hour through sunset into dusk, past wheat fields, lakes, rivers, pine forest, station towns and a great stone viaduct while the train's lights come on. Ride in the cab, sit at the window seat, or let director mode cut between five cameras by itself. The train, the land, the water, the sky, the steam, the sound and the interface are all made in code, with no image files, 3D models or audio recordings, in one 1.8 MB page. Three.js on WebGPU. Built with Claude Sonnet Next in Claude Code. The launch post passed 235K views and 2.4K likes on X.",
+      technologies: [
+        "Three.js",
+        "WebGPU",
+        "TSL",
+        "Web Audio API",
+        "Procedural Generation",
+        "Claude Sonnet Next",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://wavedash.com/games/the-golden-line",
+          icon: <Icons.globe className="size-3" />,
+        },
+        {
+          type: "Source",
+          href: "https://github.com/StarKnightt/golden-line",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Launch post",
+          href: "https://x.com/prasenx/status/2127035541594296533",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/golden-line.webp",
+    },
+    {
       title: "Paper Snow",
       tagline: "The morning after the first snow, in a little town made entirely of paper. Build a snowman and wake the town.",
       href: "https://wavedash.com/games/paper-snow",
