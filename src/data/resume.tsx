@@ -408,6 +408,36 @@ export const DATA = {
       poster: "https://video.gumlet.io/6745e593080b60408ca085f7/6af334d3d49b889347606e3c/thumbnail-1-0.png",
     },
     {
+      title: "world-taste",
+      href: "https://github.com/StarKnightt/world-taste",
+      dates: "November 2026",
+      active: true,
+      group: "products",
+      description:
+        "Ask a coding agent for a 3D world and you usually get flat light, one green, plastic water and a camera floating in the sky. world-taste is an open-source agent skill that replaces that with a process: pick one of twenty art directions with real numbers for sun, fog and palette, collect real reference photos for every camera, build one system at a time, and after each one open the world in a real browser, screenshot it and fix the biggest difference from the references. It ships a kit of WebGPU modules taken from The Golden Line, and The Golden Line and Paper Snow were both built with it. Works with Claude Code, Codex, Cursor and any agent that supports Agent Skills. 185 stars on GitHub. Install with npx skills add StarKnightt/world-taste.",
+      technologies: [
+        "Agent Skills",
+        "Claude Code",
+        "Three.js",
+        "WebGPU",
+        "Playwright",
+        "Open Source",
+      ],
+      links: [
+        {
+          type: "Source",
+          href: "https://github.com/StarKnightt/world-taste",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Built with it",
+          href: "https://wavedash.com/games/the-golden-line",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/projects/world-taste.webp",
+    },
+    {
       title: "Outbuilt",
       href: "https://outbuilt.lol",
       dates: "August 2026",
