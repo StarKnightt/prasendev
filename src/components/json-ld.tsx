@@ -16,10 +16,6 @@ export function JsonLd() {
       name: 'Trident Academy of Technology',
       url: 'https://tat.ac.in'
     },
-    worksFor: {
-      '@type': 'Organization',
-      name: 'Freelance'
-    },
     sameAs: [
       'https://github.com/StarKnightt',
       'https://www.linkedin.com/in/prasenx/',
