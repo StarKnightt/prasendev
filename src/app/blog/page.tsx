@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 
 const BLOG_DESCRIPTION =
-  "Blog by Prasenjit Nayak: honest takes on web development, Next.js, AI tools like Cursor and Claude, Linux, and what it's like shipping as a freelance dev.";
+  "Blog by Prasenjit Nayak: honest takes on web development, Next.js, AI tools like Cursor and Claude, Linux, and what it's like shipping as an indie dev.";
 const BLOG_IMAGE = `${DATA.url}/og/blog-2026-11.png`;
 
 export const metadata: Metadata = {

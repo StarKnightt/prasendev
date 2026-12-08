@@ -308,17 +308,10 @@ export const DATA = {
       title: "Frontend Developer",
       logoUrl: "/prasen.webp",
       start: "2025",
-      end: "Present",
+      end: "December 2026",
       impact: "Short React and Next.js contracts through referrals",
       description:
-        "Frontends for startups and small businesses, from design handoff to production deploy on Vercel or Cloudflare.",
-      links: [
-        {
-          type: "Email",
-          href: "mailto:hi@prasen.dev",
-          icon: <Icons.email className="size-3" />,
-        },
-      ],
+        "Built frontends for startups and small businesses, from design handoff to production deploy on Vercel or Cloudflare.",
     },
     {
       company: "v0 by Vercel",

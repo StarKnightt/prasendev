@@ -22,10 +22,6 @@ export function PersonSchema() {
             DATA.contact.social.CodePen.url,
           ],
           jobTitle: "Full Stack Developer",
-          worksFor: {
-            "@type": "Organization",
-            name: "Freelance"
-          },
           alumniOf: {
             "@type": "CollegeOrUniversity",
             name: "Trident Academy Of Technology"
