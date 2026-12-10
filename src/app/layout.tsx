@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Prasenjit Nayak | Creative Engineer",
-    description: "Creative engineer. Making code alive: games, videos and art built with AI. Building in public for 23K+ on X.",
+    description: "Creative engineer. Making code alive: games, videos and art built with AI. Building in public for 23.9K on X.",
     url: DATA.url,
     siteName: "Prasenjit Nayak - Portfolio",
     locale: "en_US",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Prasenjit Nayak | Creative Engineer',
-    description: 'Creative engineer. Making code alive: games, videos and art built with AI. Building in public for 23K+ on X.',
+    description: 'Creative engineer. Making code alive: games, videos and art built with AI. Building in public for 23.9K on X.',
     images: [`${DATA.url}/og/home-2026-11.jpg`],
     creator: '@prasenx',
   },
