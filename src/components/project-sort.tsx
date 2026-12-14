@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, ChevronDown } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SORT_OPTIONS, parseSortKey, sortKeys, type SortItem, type SortKey } from "@/lib/project-sort";
 import { cn } from "@/lib/utils";
@@ -71,31 +71,58 @@ export function ProjectSortSelect({ label = "Sort projects", className }: { labe
   );
 }
 
-/** `children` must be in the same order as `items`. */
+/**
+ * `children` must be in the same order as `items`.
+ * With `limit`, only the first `limit` tiles in the current sort show until "See all" is pressed.
+ * The rest stay in the HTML (hidden), so their links are still crawlable.
+ */
 export function ProjectSortGrid({
   items,
   children,
   className,
+  limit,
 }: {
   items: readonly SortItem[];
   children: ReactNode[];
   className?: string;
+  limit?: number;
 }) {
   const { sort, animate } = useSort();
+  const [expanded, setExpanded] = useState(false);
   const byKey = new Map(items.map((item, i) => [item.key, children[i]]));
   const order = useMemo(() => sortKeys(items, sort), [items, sort]);
+  const collapsible = limit !== undefined && order.length > limit;
 
   return (
-    <div className={className}>
-      {order.map((key) => (
-        <motion.div
-          key={key}
-          layout={animate ? "position" : false}
-          transition={{ type: "spring", stiffness: 380, damping: 34 }}
-        >
-          {byKey.get(key)}
-        </motion.div>
-      ))}
-    </div>
+    <>
+      <div className={className}>
+        {order.map((key, i) => (
+          <motion.div
+            key={key}
+            layout={animate ? "position" : false}
+            transition={{ type: "spring", stiffness: 380, damping: 34 }}
+            className={collapsible && !expanded && i >= limit ? "hidden" : undefined}
+          >
+            {byKey.get(key)}
+          </motion.div>
+        ))}
+      </div>
+      {collapsible && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {expanded ? "Show fewer" : `See all ${order.length}`}
+            <ChevronDown
+              className={cn("size-3.5 transition-transform duration-200", expanded && "rotate-180")}
+              aria-hidden
+            />
+          </button>
+        </div>
+      )}
+    </>
   );
 }
