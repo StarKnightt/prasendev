@@ -48,9 +48,27 @@ function getUploadsPlaylistId(channelId: string): string {
   return "UU" + channelId.slice(2);
 }
 
-// YouTube Shorts are capped at 3 minutes, so anything this length or shorter
-// is treated as a Short and excluded. Lower this if a legit short video is hidden.
-const MAX_SHORT_DURATION_SECONDS = 180;
+// Shorts are capped at 3 minutes, but plenty of normal videos are shorter than
+// that too, so length alone can't tell them apart. Anything a minute or under
+// is treated as a Short, anything over 3 minutes as a normal video, and the
+// ones in between are checked against YouTube itself.
+const SURE_SHORT_SECONDS = 60;
+const MAX_SHORT_SECONDS = 180;
+
+// youtube.com/shorts/<id> answers 200 for a Short and redirects to /watch for
+// a normal video. If the check fails for any other reason, keep the video.
+async function isShort(videoId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://www.youtube.com/shorts/${videoId}`, {
+      method: "HEAD",
+      redirect: "manual",
+      next: { revalidate: 86400 },
+    });
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+}
 
 function parseISO8601Duration(iso: string): number {
   const match = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
@@ -148,12 +166,18 @@ export async function fetchYouTubeVideos(maxResults = 50): Promise<YouTubeVideo[
       apiKey
     );
 
-    return validItems
-      .filter((item) => {
+    const keep = await Promise.all(
+      validItems.map(async (item) => {
         const seconds = durations.get(item.snippet.resourceId.videoId);
-        // keep videos longer than the Short cutoff; keep unknowns to avoid hiding real content
-        return seconds === undefined || seconds > MAX_SHORT_DURATION_SECONDS;
+        // unknown length: keep it rather than hide real content
+        if (seconds === undefined || seconds > MAX_SHORT_SECONDS) return true;
+        if (seconds <= SURE_SHORT_SECONDS) return false;
+        return !(await isShort(item.snippet.resourceId.videoId));
       })
+    );
+
+    return validItems
+      .filter((_, i) => keep[i])
       .map((item) => ({
         title: item.snippet.title,
         description: truncateDescription(item.snippet.description),
