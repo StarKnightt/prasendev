@@ -65,7 +65,7 @@ export default function LabPage() {
               <ProjectSortSelect label="Sort the Lab" />
             </div>
             <p className="mb-10 mt-3 max-w-2xl text-muted-foreground">
-              Videos, art, browser games and 3D worlds I directed AI to build and shared on X. Every texture, mesh and sound is
+              Browser games and 3D worlds, art and videos I directed AI to build and shared on X. Every texture, mesh and sound is
               generated in code unless stated. For things people pay for or use every day, see{" "}
               <Link href="/projects" className="underline underline-offset-4 hover:text-foreground">
                 projects
@@ -74,18 +74,19 @@ export default function LabPage() {
             </p>
           </Reveal>
 
-          <section id="videos" aria-labelledby="videos-heading">
+          <section id="games" aria-labelledby="games-heading">
             <Reveal delay={REVEAL_DELAY * 3}>
-              <h2 id="videos-heading" className="mb-1 text-2xl">
-                Videos <span className="ml-1 font-type text-sm text-muted-foreground">{FILMS.length}</span>
+              <h2 id="games-heading" className="mb-1 text-2xl">
+                Games and 3D worlds{" "}
+                <span className="ml-1 font-type text-sm text-muted-foreground">{WORLDS.length}</span>
               </h2>
               <p className="mb-5 text-sm text-muted-foreground">
-                Short videos where every frame and every note is made in code. Hover to preview.
+                Playable in the browser. Most open on Wavedash, no install needed.
               </p>
             </Reveal>
-            <ProjectSortGrid items={FILM_ITEMS} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
-              {FILMS.map((project, i) => (
-                <Reveal key={project.title} delay={REVEAL_DELAY * 3 + (i + 1) * 0.05}>
+            <ProjectSortGrid items={WORLD_ITEMS} limit={4} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
+              {WORLDS.map((project, i) => (
+                <Reveal key={project.title} delay={REVEAL_DELAY * 3 + Math.min(i + 1, 8) * 0.05}>
                   <LabTile {...project} />
                 </Reveal>
               ))}
@@ -110,19 +111,18 @@ export default function LabPage() {
             </ProjectSortGrid>
           </section>
 
-          <section id="games" aria-labelledby="games-heading" className="mt-14">
-            <Reveal delay={REVEAL_DELAY * 4}>
-              <h2 id="games-heading" className="mb-1 text-2xl">
-                Games and 3D worlds{" "}
-                <span className="ml-1 font-type text-sm text-muted-foreground">{WORLDS.length}</span>
+          <section id="videos" aria-labelledby="videos-heading" className="mt-14">
+            <Reveal delay={REVEAL_DELAY * 3}>
+              <h2 id="videos-heading" className="mb-1 text-2xl">
+                Videos <span className="ml-1 font-type text-sm text-muted-foreground">{FILMS.length}</span>
               </h2>
               <p className="mb-5 text-sm text-muted-foreground">
-                Playable in the browser. Most open on Wavedash, no install needed.
+                Short videos where every frame and every note is made in code. Hover to preview.
               </p>
             </Reveal>
-            <ProjectSortGrid items={WORLD_ITEMS} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
-              {WORLDS.map((project, i) => (
-                <Reveal key={project.title} delay={REVEAL_DELAY * 4 + Math.min(i + 1, 8) * 0.05}>
+            <ProjectSortGrid items={FILM_ITEMS} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
+              {FILMS.map((project, i) => (
+                <Reveal key={project.title} delay={REVEAL_DELAY * 3 + (i + 1) * 0.05}>
                   <LabTile {...project} />
                 </Reveal>
               ))}
