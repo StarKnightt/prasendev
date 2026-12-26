@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PersonSchema } from "@/components/schema/person-schema";
 import { Metadata } from 'next';
-import { GitHubSponsors } from "@/components/github-sponsors";
 import { AgeCounter } from "@/components/age-counter";
 import { FlipAvatar } from "@/components/flip-avatar";
 import { GitHubHoverCard } from "@/components/github-hover-card";
@@ -531,9 +530,6 @@ export default async function Page() {
                 </Row>
                 <Row label="Now playing">
                   <SteamNowPlaying />
-                </Row>
-                <Row label="Support">
-                  <GitHubSponsors variant="compact" />
                 </Row>
               </div>
               <div className="mt-6">

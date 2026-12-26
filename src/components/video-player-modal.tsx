@@ -52,6 +52,7 @@ export function VideoPlayerModal({ isOpen, onClose, videoUrl, videoTitle }: Vide
               src={embedUrl}
               controls
               autoPlay
+              playsInline
               className="w-full h-full rounded-lg"
               style={{ backgroundColor: 'black' }}
             >

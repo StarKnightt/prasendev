@@ -51,16 +51,13 @@ jobs:
       # patchVercelOgLibrary has a path-separator bug on Windows; on Linux
       # the adapter's own patching works, so the workaround is not needed.
       #
-      # Build-time env: sponsors/github-stats/steam-stats/youtube-stats are
+      # Build-time env: steam-stats/youtube-stats are
       # ISR route handlers prerendered during the build, so their API keys
       # must be present here. (Runtime values live as wrangler secrets on
       # the worker and are NOT touched by deploys.)
-      # GH_PAT holds the GitHub PAT (the name GITHUB_TOKEN is reserved by
-      # GitHub Actions) and is exposed to the build as GITHUB_TOKEN.
       - name: Build worker
         run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}

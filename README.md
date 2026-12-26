@@ -11,7 +11,6 @@ A modern, responsive portfolio website built with Next.js 14, TypeScript, Tailwi
 - **Gadgets Shop**: Curated list of recommended products
 - **Animations**: Smooth page transitions and micro-interactions
 - **GitHub Integration**: Live GitHub contribution graph
-- **GitHub Sponsors**: Display your GitHub sponsors with beautiful cards
 - **Twitter/X Testimonials**: Showcase tweets about your work in a marquee
 - **Command Palette**: Quick navigation with Ctrl+K / Cmd+K
 - **Smooth Cursor**: Custom animated cursor effect
@@ -61,9 +60,6 @@ npm run dev
 Create a `.env.local` file in the root directory with the following variables:
 
 ```env
-# GitHub Token (Required for GitHub Sponsors)
-GITHUB_TOKEN=your_github_personal_access_token
-
 # Upstash Redis (Required for Visitor Counter)
 UPSTASH_REDIS_REST_URL=your_upstash_redis_url
 UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
@@ -71,19 +67,6 @@ UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
 # Steam Web API (Required for Steam Hover Card)
 STEAM_API_KEY=your_steam_web_api_key
 ```
-
-### Setting up GitHub Token
-
-1. Go to [GitHub Settings > Developer Settings > Personal Access Tokens](https://github.com/settings/tokens)
-2. Click "Generate new token (classic)"
-3. Give it a name (e.g., "Portfolio Sponsors")
-4. Select the following scopes:
-   - `read:user` - Read user profile data
-   - `read:org` - Read org membership (if applicable)
-5. Click "Generate token" and copy it
-6. Add it to your `.env.local` file
-
-> **Note**: The token is used to fetch your GitHub sponsors. Without it, the sponsors section will show an error.
 
 ### Setting up Steam Web API Key
 
@@ -156,15 +139,6 @@ UPSTASH_REDIS_REST_TOKEN=your-secret-token
 7. For Vercel deployment, add these in **Settings → Environment Variables**
 
 > **Note**: Without these environment variables, the visitor counter will show 0.
-
-## 💖 GitHub Sponsors
-
-The portfolio automatically displays your GitHub sponsors. Features include:
-- Sponsor avatar, name, and username
-- Beautiful card design with hover effects
-- "Sponsor me" button linking to your GitHub Sponsors page
-
-To customize, edit `src/components/github-sponsors.tsx`.
 
 ## 📁 Project Structure
 

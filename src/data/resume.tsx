@@ -2168,6 +2168,8 @@ export const DATA = {
         },
       ],
       image: "/projects/press-start-invaders.webp",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b2ffc60b9c62d51e8a5db13/main.mp4",
+      poster: "/projects/press-start-invaders.webp",
     },
     {
       title: "Motion Showreel",
@@ -2615,7 +2617,8 @@ export const DATA = {
         },
       ],
       image: "",
-      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6ab8bc9dde5918773f50ce3d/download.mp4",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6ac214ec15f0f5e3cd65132a/download.mp4",
+      poster: "/projects/dateup.webp",
     },
     {
       title: "CleanType",
