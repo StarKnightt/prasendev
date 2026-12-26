@@ -2167,7 +2167,7 @@ export const DATA = {
           icon: <Icons.youtube className="size-3" />,
         },
       ],
-      image: "/projects/press-start.webp",
+      image: "/projects/press-start-invaders.webp",
     },
     {
       title: "Motion Showreel",
