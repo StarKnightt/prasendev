@@ -1,9 +1,9 @@
 import { Play } from "lucide-react";
 
 /**
- * Play mark that sits on every cover with a video. It never hides: people click
- * the picture, and touch screens have no hover to reveal it.
- * Games pass a label, because there the picture plays the clip, not the game.
+ * Play mark that sits on every cover you can watch or play. It never hides:
+ * people click the picture, and touch screens have no hover to reveal it.
+ * Games pass a label: "Watch" plays the clip, "Play" opens the game.
  */
 export function VideoCue({ label }: { label?: string }) {
   return (

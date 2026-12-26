@@ -399,8 +399,8 @@ export default async function Page() {
         <section id="projects">
           <div className="flex min-h-0 flex-col gap-y-3">
             <Reveal delay={REVEAL_DELAY * 11}>
-              <div className="flex items-end justify-between gap-4">
-                <h2 className="relative w-fit text-2xl">
+              <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                <h2 className="relative w-fit whitespace-nowrap text-2xl">
                   Selected Work
                   <HeadingScribble kind="swoosh" />
                   <InkDoodle kind="clapper" delay={700} className="absolute left-full top-1/2 -translate-y-1/2 ml-3 h-10 w-11" />
@@ -408,7 +408,7 @@ export default async function Page() {
                 <div className="flex shrink-0 items-center gap-4">
                   <Link
                     href="/lab"
-                    className="hidden text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:inline"
+                    className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
                   >
                     See the Lab
                   </Link>

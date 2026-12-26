@@ -58,7 +58,7 @@ export function LabTile({ title, href, tagline, description, technologies, links
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="block overflow-hidden rounded-lg border border-border/60"
+          className="relative block overflow-hidden rounded-lg border border-border/60"
         >
           <Image
             src={image}
@@ -68,6 +68,7 @@ export function LabTile({ title, href, tagline, description, technologies, links
             sizes="(min-width: 640px) 320px, 100vw"
             className={`${aspect} w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]`}
           />
+          {play && <VideoCue label="Play" />}
         </Link>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">

@@ -93,7 +93,7 @@ export function ProjectCard({
         {video ? (
           <button
             type="button"
-            className="relative block w-full cursor-pointer overflow-hidden"
+            className="relative block w-full cursor-pointer overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
             onClick={() => setIsModalOpen(true)}
             aria-label={`Watch ${title}`}
           >

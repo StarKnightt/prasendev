@@ -2168,7 +2168,7 @@ export const DATA = {
         },
       ],
       image: "/projects/press-start-invaders.webp",
-      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b2ffc60b9c62d51e8a5db13/main.mp4",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b2ffde9b9c62d51e8a5e6be/main.mp4",
       poster: "/projects/press-start-invaders.webp",
     },
     {
