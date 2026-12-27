@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PlayButton } from "./play-button";
+import { VideoCue } from "./video-cue";
 import { VideoPlayerModal } from "./video-player-modal";
 import type { Project } from "@/data/resume";
 
@@ -51,18 +51,14 @@ export function LabTile({ title, href, tagline, description, technologies, links
             preload="none"
             className={`pointer-events-none ${aspect} w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]`}
           />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <div className="rounded-full border border-white/20 bg-black/50 p-3 shadow-xl backdrop-blur-sm">
-              <Play className="size-5 fill-white text-white" />
-            </div>
-          </div>
+          <VideoCue label={play ? "Watch" : undefined} />
         </button>
       ) : (
         <Link
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="block overflow-hidden rounded-lg border border-border/60"
+          className="relative block overflow-hidden rounded-lg border border-border/60"
         >
           <Image
             src={image}
@@ -72,6 +68,7 @@ export function LabTile({ title, href, tagline, description, technologies, links
             sizes="(min-width: 640px) 320px, 100vw"
             className={`${aspect} w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]`}
           />
+          {play && <VideoCue label="Play" />}
         </Link>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">

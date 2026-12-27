@@ -14,8 +14,9 @@ import Link from "next/link";
 import Markdown from "react-markdown";
 import { VideoPlayerModal } from "./video-player-modal";
 import { PlayButton } from "./play-button";
+import { VideoCue } from "./video-cue";
 import { useState, useRef } from "react";
-import { Play, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { ProjectPlay } from "@/data/resume";
 
 interface Props {
@@ -66,13 +67,6 @@ export function ProjectCard({
       ? video.replace(/download\.mp4$/, "thumbnail-1-0.png")
       : undefined);
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    if (video) {
-      e.preventDefault();
-      setIsModalOpen(true);
-    }
-  };
-
   const handleMouseEnter = () => {
     if (videoRef.current) {
       videoRef.current.play().catch(() => {});
@@ -97,9 +91,11 @@ export function ProjectCard({
         onMouseLeave={handleMouseLeave}
       >
         {video ? (
-          <div
-            className="block cursor-pointer relative overflow-hidden"
-            onClick={handleCardClick}
+          <button
+            type="button"
+            className="relative block w-full cursor-pointer overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+            onClick={() => setIsModalOpen(true)}
+            aria-label={`Watch ${title}`}
           >
             <video
               ref={videoRef}
@@ -111,12 +107,8 @@ export function ProjectCard({
               preload="none"
               className="pointer-events-none mx-auto h-44 w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              <div className="rounded-full border border-white/20 bg-black/50 p-3 shadow-xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
-                <Play className="w-5 h-5 text-white fill-white" />
-              </div>
-            </div>
-          </div>
+            <VideoCue label={play ? "Watch" : undefined} />
+          </button>
         ) : (
           <Link
             href={href || "#"}

@@ -3,6 +3,7 @@ import { InkDoodle } from "@/components/motion/ink-doodle";
 import Reveal from "@/components/motion/reveal";
 import { DATA, type Project } from "@/data/resume";
 import { ProjectCard } from "@/components/project-card";
+import { LabPrompt } from "@/components/lab-prompt";
 import { LabBeaker } from "@/components/motion/lab-beaker";
 import { LabHashRedirect } from "@/components/lab-hash-redirect";
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
@@ -62,7 +63,10 @@ export default function ProjectsPage() {
                 </h1>
                 <ProjectSortSelect />
               </div>
-              <p className="mb-10 mt-3 text-muted-foreground">Things people pay for or use every day.</p>
+              <p className="mb-6 mt-3 text-muted-foreground">Things people pay for or use every day.</p>
+            </Reveal>
+            <Reveal delay={REVEAL_DELAY * 2} className="mb-10">
+              <LabPrompt />
             </Reveal>
             <ProjectSortGrid items={SORT_ITEMS} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {PRODUCTS.map((project, i) => (

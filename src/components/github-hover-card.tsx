@@ -81,7 +81,8 @@ export function GitHubHoverCard({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(false);
     try {
-      const res = await fetch("/api/github-stats");
+      // Public data, fetched from the visitor's browser, so the site needs no GitHub token.
+      const res = await fetch("https://api.github.com/users/StarKnightt");
       if (!res.ok) throw new Error("Failed");
       const json = await res.json();
       cachedData = json;
