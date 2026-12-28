@@ -14,6 +14,7 @@ import { SoundProvider } from "@/components/sound-provider";
 import { BackToTop } from "@/components/back-to-top";
 import { SmoothCursor } from "@/components/smooth-cursor";
 import { DomainGuardedAnalytics } from "@/components/domain-guarded-analytics";
+import { VisitorPing } from "@/components/visitor-ping";
 import { HALLOWEEN_SEASON_SCRIPT } from "@/lib/season";
 
 // Two families. Geist for reading and UI, its mono sibling for dates, tags and
@@ -151,6 +152,7 @@ export default function RootLayout({
         {/* Main content */}
         <div className="relative z-10 max-w-4xl mx-auto pt-20 sm:pt-24 pb-24 px-6">
           <DomainGuardedAnalytics gaId="G-XVF0SFD4GW" />
+          <VisitorPing />
           <JsonLd />
           <ThemeProvider
             attribute="class"
