@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Eye } from 'lucide-react';
+import { getVisitorCount } from '@/lib/visitor-count';
 
 // Helper to get ordinal suffix (1st, 2nd, 3rd, etc.)
 function getOrdinalSuffix(n: number): string {
@@ -21,27 +22,15 @@ export default function VisitorCounter() {
   useEffect(() => {
     let active = true;
 
-    const fetchVisitorCount = async () => {
-      try {
-        const response = await fetch('/api/visitor-count', {
-          method: 'GET',
-          credentials: 'include',
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data = await response.json();
-        const count = data?.count;
-        if (typeof count !== 'number' || !Number.isFinite(count) || count < 1) {
-          throw new Error('Invalid visitor count');
-        }
+    getVisitorCount()
+      .then((count) => {
         if (active) setState({ status: 'ready', count });
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error('Error fetching visitor count:', error);
         if (active) setState({ status: 'error' });
-      }
-    };
+      });
 
-    fetchVisitorCount();
     return () => {
       active = false;
     };
