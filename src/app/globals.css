@@ -8,6 +8,56 @@
   mix-blend-mode: normal;
 }
 
+/* Theme switch goo, see src/lib/venom.ts */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* the page content passes over the goo */
+::view-transition-group(venom-content) {
+  z-index: 1;
+}
+
+::view-transition-group(smooth-cursor) {
+  z-index: 2;
+}
+
+::view-transition-old(smooth-cursor) {
+  display: none;
+}
+
+.venom-recede::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* While the goo is moving, cards and the nav are see-through so it shows behind their text. */
+.venom-live [data-venom-content] :is(.paper-card, .bg-card, [class*="bg-card/"], [class*="bg-muted/40"], .bg-secondary:not(.absolute, .absolute *)) {
+  background-color: transparent !important;
+  transition: background-color .15s !important;
+}
+
+/* The dock can't blur what is behind it while lifted out, so it turns solid. */
+.venom-live [data-venom-content] [class*="bg-background/30"] {
+  background-color: hsl(var(--background) / .93) !important;
+  transition: background-color .15s !important;
+}
+
+.venom-settle [data-venom-content] :is(.paper-card, .bg-card, [class*="bg-card/"], [class*="bg-muted/40"], .bg-secondary:not(.absolute, .absolute *), [class*="bg-background/30"]) {
+  transition: background-color .5s !important;
+}
+
+/* Chrome drops blended artwork from content that has been lifted out. */
+.venom-live [data-venom-content] :is(.ink-doodle, .wc-wash) {
+  mix-blend-mode: normal !important;
+}
+
 @layer base {
     /* Paper and ink: an old book page, written in brown-black ink. */
     :root {

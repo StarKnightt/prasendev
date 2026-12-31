@@ -223,6 +223,7 @@ export default async function Page() {
                 <div className="profile-wrapper">
                   <FlipAvatar
                     src={DATA.avatarUrl}
+                    hoverSrc={DATA.avatarHoverUrl}
                     alt={DATA.name}
                     fallback={DATA.initials}
                   />

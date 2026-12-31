@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
 import { useTheme } from "next-themes";
 
+const loadVenom = () => import("@/lib/venom");
+
 export function ModeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
@@ -19,6 +21,10 @@ export function ModeToggle() {
     return null;
   }
 
+  const warmUp = () => {
+    void loadVenom().then((venom) => venom.warmVenom(), () => {});
+  };
+
   const toggleTheme = async () => {
     const newTheme = resolvedTheme === "dark" ? "light" : "dark";
 
@@ -31,11 +37,15 @@ export function ModeToggle() {
       return;
     }
 
-    await document.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(newTheme);
-      });
-    }).ready;
+    const apply = () => flushSync(() => setTheme(newTheme));
+
+    const venom = await loadVenom().catch(() => null);
+    if (venom?.playVenom(ref.current, newTheme === "dark" ? "spread" : "recede", apply)) {
+      return;
+    }
+
+    // No WebGL2: a plain circle wipe from the button.
+    await document.startViewTransition(apply).ready;
 
     const { top, left, width, height } = ref.current.getBoundingClientRect();
     const x = left + width / 2;
@@ -69,6 +79,8 @@ export function ModeToggle() {
       size="icon"
       className="px-2"
       onClick={toggleTheme}
+      onPointerEnter={warmUp}
+      onFocus={warmUp}
       aria-label="Toggle theme"
     >
       <SunIcon className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
