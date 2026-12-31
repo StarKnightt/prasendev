@@ -8,6 +8,7 @@ import { Cpu, Smartphone, Headphones, Wrench, ArrowUpRight } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { GadgetsFilter } from '@/components/gadgets/gadgets-filter';
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
+import { PagePrompt } from "@/components/page-prompt";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -161,6 +162,10 @@ export default function GadgetsPage() {
           software={softwareContent}
         />
       </Suspense>
+
+      <Reveal className="mt-16">
+        <PagePrompt to="projects" title="Want to see what I build with all this?" />
+      </Reveal>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Reveal from "@/components/motion/reveal";
 import { DATA, type Project } from "@/data/resume";
 import { LabTile } from "@/components/lab-tile";
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
+import { PagePrompt } from "@/components/page-prompt";
 import { ProjectSortGrid, ProjectSortProvider, ProjectSortSelect } from "@/components/project-sort";
 import type { Metadata } from "next";
 
@@ -130,6 +131,10 @@ export default function LabPage() {
           </section>
         </div>
       </ProjectSortProvider>
+
+      <Reveal delay={REVEAL_DELAY} className="mt-16">
+        <PagePrompt to="projects" />
+      </Reveal>
     </section>
   );
 }

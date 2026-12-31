@@ -3,6 +3,7 @@ import { VideosList } from "@/components/videos-list";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { DATA } from "@/data/resume";
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
+import { PagePrompt } from "@/components/page-prompt";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -45,6 +46,9 @@ export default async function VideosPage() {
 
         <VideosList videos={videos} />
       </section>
+      <Reveal delay={REVEAL_DELAY}>
+        <PagePrompt to="blog" />
+      </Reveal>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function GadgetCard({ product }: GadgetCardProps) {
             priority={product.featured}
           />
           {product.featured && (
-            <Badge variant="secondary" className="absolute top-2 left-2 text-xs">
+            <Badge data-venom-clear variant="secondary" className="absolute top-2 left-2 text-xs">
               Featured
             </Badge>
           )}
