@@ -44,6 +44,7 @@ export const DATA = {
     "**[[highlight:Creative engineer]]**. Making code alive: games, videos and art built with AI. Open to [**[[underline:creative engineering and DevRel roles]]**](mailto:hi@prasen.dev).",
 
   avatarUrl: "/prasen.webp",
+  avatarHoverUrl: "/prasen-photo.webp",
   skills: [
     { name: "TypeScript", icon: faTypescript, category: "Languages" },
     { name: "JavaScript", icon: faJs, category: "Languages" },

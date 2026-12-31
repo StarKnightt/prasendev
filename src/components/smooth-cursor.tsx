@@ -239,6 +239,7 @@ export function SmoothCursor({
   return (
     <>
       <motion.div
+        data-smooth-cursor
         style={{
           position: "fixed",
           left: cursorX,
