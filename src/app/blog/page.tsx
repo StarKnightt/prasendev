@@ -4,6 +4,7 @@ import { getBlogPosts } from "@/data/blog";
 import Link from "next/link";
 import { DATA } from "@/data/resume";
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
+import { PagePrompt } from "@/components/page-prompt";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -110,6 +111,10 @@ export default async function BlogPage() {
           </ol>
         </Reveal>
       ))}
+
+      <Reveal className="mt-16">
+        <PagePrompt to="lab" title="Want to play the games I write about?" />
+      </Reveal>
     </section>
   );
 }

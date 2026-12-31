@@ -13,6 +13,7 @@
  *   2. the dark background, only where the goo is thick enough to hide its edge
  *   3. the goo, on a WebGL canvas, which fades out once it has settled
  *   4. the content: the dark version where there is goo, the light one elsewhere
+ *   5. a few claws that hook over the edges of the pictures, copied from the canvas
  * All of it is worked out from one clock, so the layers can't drift apart.
  */
 
@@ -30,6 +31,9 @@ const EDGE = 3; // px drawn past the edge of a fine line
 const HOLD = 1.5; // how long a tendril stays fine before it starts to swell...
 const BONE = 24; // px
 const RAMP = 0.8; // ...and how long until it swells at full speed
+const GRIP = 14; // px drawn outside a picture, where its claws come up from the page
+const PICTURES = "img, video, iframe";
+const KEEP_CLEAR = "nav, .fixed, [data-venom-clear]"; // never covered by a claw
 const CLICKABLE = "a[href], button, [role=button], input, summary";
 
 interface Segment {
@@ -55,9 +59,31 @@ interface Tendril {
   depth: number;
 }
 
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Picture extends Box {
+  round: boolean;
+}
+
+/** The claws on one picture. They reach in, hold on, and let go once the page is dark. */
+interface Grab extends Box {
+  segments: Segment[];
+  bones: Segment[];
+  from: number;
+  hold: number;
+  release: number;
+  leave: number;
+}
+
 interface Plan {
   segments: Segment[];
   bones: Segment[];
+  grabs: Grab[];
   map: Float32Array;
   /** The map again, paired with the distance to the nearest vein, for the GPU. */
   texels: Float32Array;
@@ -77,31 +103,35 @@ interface Plan {
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+const smooth = (x: number) => x * x * (3 - 2 * x);
+
 /** A slow creep, one heartbeat at a time, that closes in fast at the end. Maps 0..1 to 0..1. */
 const pace = (p: number) =>
   0.22 * p + 0.38 * p ** 2 + 0.4 * p ** 8 - (0.2 / (2 * Math.PI * BEATS)) * Math.sin(2 * Math.PI * BEATS * p);
 
-function growVeins(w: number, h: number, ox: number, oy: number, scale: number) {
-  const diag = Math.hypot(w, h);
-  const speed = diag * 0.62;
-  const segments: Segment[] = [];
-  /** The same lines in longer pieces: enough for the thick goo and the arrival map. */
-  const bones: Segment[] = [];
-  const tips: Tendril[] = [];
-
-  const line = (weight: (u: number) => number) => {
+/** Collects a line twice: as drawn, and in longer pieces, enough for thick goo and the map. */
+const lineInto =
+  (segments: Segment[], bones: Segment[], bone: number) => (weight: (u: number) => number) => {
     let from: Segment | null = null;
     return (ax: number, ay: number, bx: number, by: number, ta: number, tb: number, u: number) => {
       const piece = { ax, ay, bx, by, ta, tb, weight: weight(u) };
       segments.push(piece);
       from ??= { ...piece };
       Object.assign(from, { bx, by, tb });
-      if (u >= 1 || Math.hypot(bx - from.ax, by - from.ay) > BONE * scale) {
+      if (u >= 1 || Math.hypot(bx - from.ax, by - from.ay) > bone) {
         bones.push(from);
         from = null;
       }
     };
   };
+
+function growVeins(w: number, h: number, ox: number, oy: number, scale: number) {
+  const diag = Math.hypot(w, h);
+  const speed = diag * 0.62;
+  const segments: Segment[] = [];
+  const bones: Segment[] = [];
+  const tips: Tendril[] = [];
+  const line = lineInto(segments, bones, BONE * scale);
 
   // A branch that curls up tighter towards its tip, like a fern or a pen flourish.
   const tendril = ({ x, y, heading, len, t, v, weight, depth }: Tendril) => {
@@ -202,7 +232,95 @@ function growVeins(w: number, h: number, ox: number, oy: number, scale: number) 
   return { segments: segments.slice(0, MAX_SEGMENTS), bones };
 }
 
-function makePlan(w: number, h: number, ox: number, oy: number): Plan {
+const within = (b: Picture, x: number, y: number) =>
+  b.round
+    ? ((x - b.x) / b.w - 0.5) ** 2 + ((y - b.y) / b.h - 0.5) ** 2 < 0.25
+    : x > b.x && y > b.y && x < b.x + b.w && y < b.y + b.h;
+
+/** Where veins pass under the edge of a picture, a claw comes up and hooks over it. */
+function growClaws(pic: Picture, veins: Segment[], keepClear: Box[], speed: number, scale: number) {
+  const crossings: { x: number; y: number; t: number; along: number; weight: number }[] = [];
+  for (const s of veins) {
+    const inside = within(pic, s.ax, s.ay);
+    if (inside === within(pic, s.bx, s.by)) continue;
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 5; k++) {
+      const mid = (lo + hi) / 2;
+      if (within(pic, s.ax + (s.bx - s.ax) * mid, s.ay + (s.by - s.ay) * mid) === inside) lo = mid;
+      else hi = mid;
+    }
+    crossings.push({
+      x: s.ax + (s.bx - s.ax) * hi, y: s.ay + (s.by - s.ay) * hi, t: s.ta + (s.tb - s.ta) * hi,
+      // Which way the vein runs into the picture, even if it was on its way out.
+      along: inside ? Math.atan2(s.ay - s.by, s.ax - s.bx) : Math.atan2(s.by - s.ay, s.bx - s.ax),
+      weight: s.weight,
+    });
+  }
+  crossings.sort((a, b) => a.t - b.t);
+
+  const segments: Segment[] = [];
+  const bones: Segment[] = [];
+  const small = Math.min(pic.w, pic.h);
+  const taken: { x: number; y: number }[] = [];
+  const most = Math.round(Math.min(11, 3 + (pic.w + pic.h) / (110 * scale)));
+  for (const { x, y, t, along, weight } of crossings) {
+    // Those that come late would still be reaching in when the others let go.
+    if (taken.length >= most || t > crossings[0].t + 0.75) break;
+    if (taken.some((o) => Math.hypot(o.x - x, o.y - y) < 30 * scale)) continue;
+    // Carry on the way the vein was going, but not along the edge.
+    const u = (x - pic.x) / pic.w - 0.5;
+    const v = (y - pic.y) / pic.h - 0.5;
+    const flat = Math.abs(u) > Math.abs(v);
+    const inward = pic.round ? Math.atan2(-v, -u) : flat ? (u > 0 ? Math.PI : 0) : v > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+    const slant = Math.atan2(Math.sin(along - inward), Math.cos(along - inward));
+    const heading = inward + Math.max(-0.75, Math.min(0.75, slant));
+
+    const claw: Segment[] = [];
+    const clawBones: Segment[] = [];
+    const line = lineInto(claw, clawBones, 12 * scale);
+    const hook = (hx: number, hy: number, angle: number, bend: number, long: number, t0: number, heavy: number, twigs: boolean) => {
+      const n = Math.max(8, Math.round(long / (4 * scale)));
+      const curl = bend * rand(2.2, 4.4);
+      const wave = rand(0.5, 1.1) * -bend;
+      const add = line((k) => heavy * (1 - 0.72 * k));
+      let now = t0;
+      for (let i = 1; i <= n; i++) {
+        const k = i / n;
+        const step = (long / n) * (1.3 - 0.6 * k);
+        const turn = (curl * 2.6 * k ** 1.6 + wave * 3 * Math.cos(k * 5)) / n;
+        const limit = step / (6 * scale);
+        angle += Math.max(-limit, Math.min(limit, turn));
+        const qx = hx + Math.cos(angle) * step;
+        const qy = hy + Math.sin(angle) * step;
+        const next = now + step / speed;
+        add(hx, hy, qx, qy, now, next, k);
+        [hx, hy, now] = [qx, qy, next];
+        if (twigs && (i === Math.round(n * 0.3) || i === Math.round(n * 0.55)) && Math.random() < 0.75) {
+          const away = i < n * 0.4 ? -bend : bend;
+          hook(hx, hy, angle + away * rand(0.5, 0.9), away, long * rand(0.3, 0.5), now, heavy * 0.6, false);
+        }
+      }
+    };
+    const side = Math.random() < 0.5 ? -1 : 1;
+    // Never as far as the middle: it holds the frame, not the picture.
+    const len = Math.min(small * (pic.round ? rand(0.24, 0.4) : rand(0.34, 0.56)), rand(80, 150) * scale);
+    const back = 5 * scale;
+    hook(
+      x - Math.cos(along) * back, y - Math.sin(along) * back,
+      heading, side, len, t, Math.max(0.6, weight * rand(1.1, 1.4)), true,
+    );
+    const blocked = claw.some((s) => keepClear.some((b) => s.bx > b.x && s.by > b.y && s.bx < b.x + b.w && s.by < b.y + b.h));
+    if (blocked) continue;
+    segments.push(...claw);
+    bones.push(...clawBones);
+    taken.push({ x, y });
+  }
+  return { segments, bones, from: crossings[0]?.t ?? 0 };
+}
+
+function makePlan(w: number, h: number, ox: number, oy: number, pictures: Picture[] = [], keepClear: Box[] = []): Plan {
   const diag = Math.hypot(w, h);
   const scale = Math.min(1, Math.max(0.55, diag / 1700));
   const fine = 2 * scale;
@@ -296,7 +414,32 @@ function makePlan(w: number, h: number, ox: number, oy: number): Plan {
   }
   const open = 44 * scale;
   const clear = 92 * scale;
-  return { segments, bones, map: near, texels, cols, rows, end: max + (clear + 4) / growth, fine, growth, turn: 2 * scale, open, clear, scale, web };
+  const end = max + (clear + 4) / growth;
+
+  const grabs: Grab[] = [];
+  for (const pic of pictures) {
+    const claws = growClaws(pic, segments, keepClear, diag * 0.24, scale);
+    if (!claws.segments.length) continue;
+    // Hold on until the goo has closed in on every side.
+    let around = 0;
+    for (let k = 0; k <= 12; k++) {
+      for (const [x, y] of [[k / 12, 0], [k / 12, 1], [0, k / 12], [1, k / 12]]) {
+        const i = Math.min(cols - 1, Math.max(0, Math.round((pic.x + x * pic.w) / CELL)));
+        const j = Math.min(rows - 1, Math.max(0, Math.round((pic.y + y * pic.h) / CELL)));
+        around = Math.max(around, near[j * cols + i]);
+      }
+    }
+    const hold = claws.from + HOLD + 0.42;
+    const release = Math.max(hold, around);
+    const x = Math.max(0, Math.floor(pic.x - GRIP));
+    const y = Math.max(0, Math.floor(pic.y - GRIP));
+    grabs.push({
+      ...claws, hold, release, leave: Math.max(0.2, Math.min(1.5, end - release)), x, y,
+      w: Math.min(w, Math.ceil(pic.x + pic.w + GRIP)) - x,
+      h: Math.min(h, Math.ceil(pic.y + pic.h + GRIP)) - y,
+    });
+  }
+  return { segments, bones, grabs, map: near, texels, cols, rows, end, fine, growth, turn: 2 * scale, open, clear, scale, web };
 }
 
 /** Outlines of everything at least `depth` px deep in goo, as an SVG path. */
@@ -443,6 +586,7 @@ in vec2 uv; out vec4 o;
 uniform sampler2D field, arrival, grain;
 uniform vec2 view, mapSize; uniform vec3 body;
 uniform float time, growth, web, open, clear, scale, seed, cell;
+uniform vec4 frame; // the picture being grabbed, or no width for the page itself
 
 float n(vec2 p){
   // Blended by hand: the GPU's own filtering is too coarse to light smoothly.
@@ -471,6 +615,7 @@ vec3 field_(vec2 p){
   float local = mix(max(f.a, -${EDGE.toFixed(1)}), soft, thick);
   vec2 m = map(p / cell);
   float settled = (time - m.x) * growth;
+  if (frame.z > 0.) { settled = -999.; m.y = 999.; } // claws only
   // The map is coarse, so close to a strand it only fills in where the goo is
   // already deep. Far from any strand it is smooth, and all there is.
   settled -= 60. * scale * (1. - smoothstep(38. * scale, 74. * scale, settled)) * (1. - smoothstep(45., 85., m.y));
@@ -489,14 +634,14 @@ float height(vec2 p, vec3 f){
   // Round like a vein, then a slow swell once veins have merged.
   return w * sqrt(1. - (1. - k) * (1. - k)) + n(p / scale / 46. + vec2(0., time * .8)) * w * k;
 }
-void main(){
+void paint(){
   vec2 p = vec2(uv.x, 1. - uv.y) * view;
   vec3 f = field_(p);
   float s = f.x;
   float cover = smoothstep(-.7, .7, s);
   // Ink bleeding into the paper around it.
   float bleed = smoothstep(-26. * scale, 0., f.z + (n(p / scale / 9. + 20.) - .5) * 14. * scale);
-  float ink = bleed * bleed * .3 * smoothstep(0., 3. * scale, f.y);
+  float ink = bleed * bleed * (frame.z > 0. ? .16 : .3) * smoothstep(0., 3. * scale, f.y);
   vec4 skin = vec4(vec3(.17, .07, .19) * ink, ink);
   if (cover < .003) { o = skin; return; }
   float e = clamp(f.y * .35, .8, 3.5 * scale);
@@ -518,11 +663,21 @@ void main(){
   float gone = smoothstep(open, clear, s + (n(p / scale / 34. + seed) - .5) * 36. * scale * smoothstep(open, open * 1.5, s));
   float a = cover * (1. - gone);
   o = vec4(c * a, a) + skin * (1. - cover);
+}
+void main(){
+  paint();
+  if (frame.z > 0.) {
+    // Fade into the page's own veins, which carry on underneath.
+    vec2 p = vec2(uv.x, 1. - uv.y) * view, d = min(p - frame.xy, frame.xy + frame.zw - p);
+    o *= smoothstep(0., ${(GRIP * 0.7).toFixed(1)}, min(d.x, d.y));
+  }
 }`;
 
 interface Engine {
   lost: () => boolean;
   canvas: HTMLCanvasElement;
+  /** The claws, for on top of the content. */
+  claws: HTMLCanvasElement;
   draw: (plan: Plan, time: number, body: [number, number, number]) => void;
   begin: (plan: Plan, w: number, h: number) => void;
 }
@@ -536,6 +691,9 @@ let settling = 0;
 function createEngine(): Engine | null {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
+  const claws = document.createElement("canvas");
+  claws.setAttribute("aria-hidden", "true");
+  const clawsInk = claws.getContext("2d");
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: false,
@@ -619,6 +777,7 @@ function createEngine(): Engine | null {
 
   return {
     canvas,
+    claws,
     lost: () => gl.isContextLost(),
     begin(plan, w, h) {
       vw = w;
@@ -627,6 +786,8 @@ function createEngine(): Engine | null {
       const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((matchMedia("(pointer: coarse)").matches ? 1.3e6 : 3e6) / (w * h)));
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      claws.width = plan.grabs.length ? canvas.width : 0;
+      claws.height = plan.grabs.length ? canvas.height : 0;
       fw = w;
       fh = h;
       gl.bindTexture(gl.TEXTURE_2D, fieldTex);
@@ -640,9 +801,10 @@ function createEngine(): Engine | null {
       const { fine, growth, scale, web, open, clear } = plan;
       const reach = 6 / web; // more would overflow the texture where many veins meet
       let n = 0;
-      const add = (list: Segment[], until: number) => {
+      const add = (list: Segment[], now: number, until: number) => {
+        const first = n / FLOATS;
         for (const s of list) {
-          if (s.ta > time || (time - s.tb - HOLD - RAMP / 2) * growth > until) continue;
+          if (s.ta > now || (now - s.tb - HOLD - RAMP / 2) * growth > until || n >= data.length) continue;
           data[n++] = s.ax;
           data[n++] = s.ay;
           data[n++] = s.bx;
@@ -651,58 +813,40 @@ function createEngine(): Engine | null {
           data[n++] = s.tb;
           data[n++] = s.weight;
         }
-        return n / FLOATS;
+        return [first, n / FLOATS - first] as const;
       };
       // Drop each once it no longer shows: the thick goo when the arrival map
       // covers everything near it (the 85 and 74 in field_), fine lines when they
       // are wide enough to be goo (the 20 in field_).
-      const thick = add(plan.bones, 85 + 78 * scale);
-      const all = add(plan.segments, 24 * scale);
+      const page = { now: time, frame: null, thick: add(plan.bones, time, 85 + 78 * scale), lines: add(plan.segments, time, 24 * scale) };
+      const grabs = plan.grabs.map((g) => {
+        const gone = smooth(Math.min(1, Math.max(0, (time - g.release) / g.leave)));
+        const now = Math.min(time, g.hold) - gone * (g.hold - g.from);
+        return { now, frame: g, thick: add(g.bones, now, 1e9), lines: add(g.segments, now, 1e9) };
+      });
       gl.bindVertexArray(vao);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.viewport(0, 0, fw, fh);
-      gl.clearColor(0, 0, 0, -99);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.blendEquationSeparate(gl.FUNC_ADD, gl.MAX);
       gl.bindBuffer(gl.ARRAY_BUFFER, instances);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n);
-      gl.useProgram(field.prog);
-      gl.uniform2f(field.u.view, vw, vh);
-      gl.uniform1f(field.u.time, time);
-      gl.uniform1f(field.u.fine, fine);
-      gl.uniform1f(field.u.growth, growth);
-      gl.uniform1f(field.u.reach, reach);
-      gl.uniform1f(field.u.web, web);
-      const pieces = (first: number, count: number, margin: number) => {
-        gl.uniform1f(field.u.margin, margin);
-        gl.vertexAttribPointer(1, 4, gl.FLOAT, false, FLOATS * 4, first * FLOATS * 4);
-        gl.vertexAttribPointer(2, 3, gl.FLOAT, false, FLOATS * 4, (first * FLOATS + 4) * 4);
-        if (count) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-      };
-      gl.colorMask(true, true, true, false);
-      pieces(0, thick, 40);
-      gl.colorMask(false, false, false, true);
-      pieces(thick, all - thick, EDGE);
-      gl.colorMask(true, true, true, true);
-
-      gl.disable(gl.BLEND);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(goo.prog);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.blendEquationSeparate(gl.FUNC_ADD, gl.MAX);
       [fieldTex, arrivalTex, grainTex].forEach((t, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, t);
       });
       gl.activeTexture(gl.TEXTURE0);
+      gl.useProgram(field.prog);
+      gl.uniform2f(field.u.view, vw, vh);
+      gl.uniform1f(field.u.fine, fine);
+      gl.uniform1f(field.u.growth, growth);
+      gl.uniform1f(field.u.reach, reach);
+      gl.uniform1f(field.u.web, web);
+      gl.useProgram(goo.prog);
       gl.uniform1i(goo.u.field, 0);
       gl.uniform1i(goo.u.arrival, 1);
       gl.uniform1i(goo.u.grain, 2);
       gl.uniform2f(goo.u.view, vw, vh);
       gl.uniform2f(goo.u.mapSize, plan.cols, plan.rows);
       gl.uniform3f(goo.u.body, ...body);
-      gl.uniform1f(goo.u.time, time);
       gl.uniform1f(goo.u.growth, growth);
       gl.uniform1f(goo.u.web, web);
       gl.uniform1f(goo.u.open, open);
@@ -710,7 +854,62 @@ function createEngine(): Engine | null {
       gl.uniform1f(goo.u.scale, scale);
       gl.uniform1f(goo.u.seed, seed);
       gl.uniform1f(goo.u.cell, CELL);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      const pieces = ([first, count]: readonly [number, number], margin: number) => {
+        if (!count) return;
+        gl.uniform1f(field.u.margin, margin);
+        gl.vertexAttribPointer(1, 4, gl.FLOAT, false, FLOATS * 4, first * FLOATS * 4);
+        gl.vertexAttribPointer(2, 3, gl.FLOAT, false, FLOATS * 4, (first * FLOATS + 4) * 4);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      };
+      const sx = canvas.width / vw;
+      const sy = canvas.height / vh;
+      const paint = ({ now, frame, thick, lines }: { now: number; frame: Box | null; thick: readonly [number, number]; lines: readonly [number, number] }) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, fw, fh);
+        if (frame) gl.scissor(frame.x, frame.y, frame.w, frame.h);
+        gl.clearColor(0, 0, 0, -99);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.useProgram(field.prog);
+        gl.uniform1f(field.u.time, now);
+        gl.colorMask(true, true, true, false);
+        pieces(thick, 40);
+        gl.colorMask(false, false, false, true);
+        pieces(lines, EDGE);
+        gl.colorMask(true, true, true, true);
+
+        gl.disable(gl.BLEND);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        if (frame) gl.scissor(...onCanvas(frame, true));
+        gl.useProgram(goo.prog);
+        gl.uniform1f(goo.u.time, now);
+        gl.uniform4f(goo.u.frame, frame?.x ?? 0, frame?.y ?? 0, frame?.w ?? 0, frame?.h ?? 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      /** In the canvas's own pixels, and counted from the bottom for WebGL. */
+      const onCanvas = (b: Box, up: boolean): [number, number, number, number] => {
+        const x = Math.floor(b.x * sx);
+        const y = Math.floor(b.y * sy);
+        const width = Math.min(canvas.width, Math.ceil((b.x + b.w) * sx)) - x;
+        const height = Math.min(canvas.height, Math.ceil((b.y + b.h) * sy)) - y;
+        return [x, up ? canvas.height - y - height : y, width, height];
+      };
+
+      // Claws first, copied over to their own canvas, then the page itself.
+      if (clawsInk && grabs.length) {
+        clawsInk.clearRect(0, 0, claws.width, claws.height);
+        gl.enable(gl.SCISSOR_TEST);
+        for (const grab of grabs) {
+          if (!grab.lines[1]) continue;
+          paint(grab);
+          const at = onCanvas(grab.frame, false);
+          clawsInk.drawImage(canvas, ...at, ...at);
+        }
+        gl.disable(gl.SCISSOR_TEST);
+      }
+      paint(page);
     },
   };
 }
@@ -758,11 +957,14 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
   const box = button.getBoundingClientRect();
   const root = document.documentElement;
   const spreading = mode === "spread";
-  const plan = makePlan(w, h, box.left + box.width / 2, box.top + box.height / 2);
+  const plan = makePlan(w, h, box.left + box.width / 2, box.top + box.height / 2, ...findPictures(content, w, h));
+  const start = content.getBoundingClientRect();
   const body = darkInk();
 
-  const { canvas } = goo;
-  canvas.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:2147483647;pointer-events:none;view-transition-name:venom`;
+  const { canvas, claws } = goo;
+  const cover = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:2147483647;pointer-events:none;view-transition-name:`;
+  canvas.style.cssText = `${cover}venom`;
+  claws.style.cssText = `${cover}venom-claws`;
   goo.begin(plan, w, h);
 
   // Lifted out of the page, so the goo can pass underneath.
@@ -777,7 +979,9 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
   const transition = document.startViewTransition(() => {
     apply();
     // A second click can get here first; then only the theme still matters.
-    if (!done) document.body.append(canvas);
+    if (done) return;
+    document.body.append(canvas);
+    if (plan.grabs.length) document.body.append(claws);
   });
 
   let frame = 0;
@@ -792,6 +996,7 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
     content.style.viewTransitionName = "";
     if (pointer) pointer.style.viewTransitionName = "";
     canvas.remove();
+    claws.remove();
     root.classList.remove("venom-recede", "venom-live");
     // Let the cards fade back in.
     root.classList.add("venom-settle");
@@ -846,6 +1051,8 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
         const shift = new DOMMatrix(getComputedStyle(root, "::view-transition-group(venom)").transform);
         set(darkPage, inside(outline(plan, time, plan.open * 0.3, shift.m41, shift.m42)));
         const at = content.getBoundingClientRect();
+        // The claws hold on to their pictures if the page is scrolled.
+        claws.style.transform = `translate(${at.left - start.left}px, ${at.top - start.top}px)`;
         set(darkContent, inside(outline(plan, time, plan.turn, -at.left, -at.top)));
         // Overlaps by a hair, so no gap shows between the two.
         set(lightContent, outside(outline(plan, time, plan.turn + 0.8, -at.left, -at.top)));
@@ -856,6 +1063,41 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
     })
     .catch(() => {});
   transition.finished.then(cleanUp, cleanUp);
+}
+
+/** The pictures on screen that are big enough to grab, and what the claws must not cover. */
+function findPictures(content: HTMLElement, w: number, h: number): [Picture[], Box[]] {
+  const pictures: Picture[] = [];
+  for (const el of content.querySelectorAll<HTMLElement>(PICTURES)) {
+    let { left, top, right, bottom } = el.getBoundingClientRect();
+    if (right < 0 || bottom < 0 || left > w || top > h || !el.checkVisibility()) continue;
+    if (el.closest("nav, [aria-hidden=true], .fixed")) continue;
+    // Use the frame it is cropped to, and see whether that is a circle.
+    let round = false;
+    for (let up: HTMLElement | null = el; up && up !== content; up = up.parentElement) {
+      const style = getComputedStyle(up);
+      const box = up.getBoundingClientRect();
+      if (up === el || style.overflowX !== "visible") {
+        left = Math.max(left, box.left);
+        top = Math.max(top, box.top);
+        right = Math.min(right, box.right);
+        bottom = Math.min(bottom, box.bottom);
+        const radius = parseFloat(style.borderTopLeftRadius) || 0;
+        round ||= radius >= (style.borderTopLeftRadius.endsWith("%") ? 50 : Math.min(box.width, box.height) / 2);
+      }
+    }
+    const pic = { x: left, y: top, w: right - left, h: bottom - top, round };
+    if (Math.min(pic.w, pic.h) < 88) continue;
+    // Two in the same frame, like the two sides of the profile picture.
+    if (pictures.some((o) => Math.abs(o.x - pic.x) + Math.abs(o.y - pic.y) + Math.abs(o.w - pic.w) < 12)) continue;
+    pictures.push(pic);
+  }
+  const keepClear: Box[] = [];
+  for (const el of content.querySelectorAll<HTMLElement>(KEEP_CLEAR)) {
+    const b = el.getBoundingClientRect();
+    if (b.width) keepClear.push({ x: b.left - 14, y: b.top - 14, w: b.width + 28, h: b.height + 28 });
+  }
+  return [pictures, keepClear];
 }
 
 /** The dark theme's page colour, whichever theme is showing. */

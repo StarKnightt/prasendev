@@ -25,8 +25,13 @@
   z-index: 1;
 }
 
-::view-transition-group(smooth-cursor) {
+/* ...except for the claws on the edges of pictures */
+::view-transition-group(venom-claws) {
   z-index: 2;
+}
+
+::view-transition-group(smooth-cursor) {
+  z-index: 3;
 }
 
 ::view-transition-old(smooth-cursor) {

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BlogInteractions } from "@/components/blog-interactions";
+import { PagePrompt } from "@/components/page-prompt";
 import { BlogArticle } from "@/components/blog-article";
 import { BreadcrumbJsonLd } from "@/components/breadcrumb-jsonld";
 import { TableOfContents } from "@/components/table-of-contents";
@@ -127,6 +128,9 @@ export default async function Blog(
       <div className="relative">
         <BlogArticle html={post.source} />
         {post.toc.length >= 2 && <TableOfContents headings={post.toc} />}
+      </div>
+      <div className="mt-14 max-w-[650px]">
+        <PagePrompt to="lab" title="Want to play the games I build?" narrow />
       </div>
       <BlogInteractions slug={params.slug} />
     </section>
