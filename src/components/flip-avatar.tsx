@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface FlipAvatarProps {
@@ -12,6 +12,22 @@ interface FlipAvatarProps {
 
 export function FlipAvatar({ src, hoverSrc, alt, fallback }: FlipAvatarProps) {
   const [flipped, setFlipped] = useState(false);
+  const [peek, setPeek] = useState(false);
+
+  // Easter egg: switching the theme turns it round for a moment.
+  useEffect(() => {
+    let back = 0;
+    const flip = () => {
+      clearTimeout(back);
+      setPeek(true);
+      back = window.setTimeout(() => setPeek(false), 1900);
+    };
+    window.addEventListener("venom-flip", flip);
+    return () => {
+      clearTimeout(back);
+      window.removeEventListener("venom-flip", flip);
+    };
+  }, []);
 
   const front = (
     <Avatar className="absolute inset-0 size-28 [backface-visibility:hidden]">
@@ -39,7 +55,7 @@ export function FlipAvatar({ src, hoverSrc, alt, fallback }: FlipAvatarProps) {
     >
       <div
         className="relative size-full transition-transform duration-500 [transform-style:preserve-3d]"
-        style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+        style={{ transform: flipped || peek ? "rotateY(180deg)" : "rotateY(0deg)" }}
       >
         {front}
 

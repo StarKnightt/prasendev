@@ -359,6 +359,7 @@ const DockIcon = ({
   return (
     <motion.div
       ref={ref}
+      data-dock-icon
       style={{ width }}
       className={cn(
         "flex aspect-square cursor-pointer items-center justify-center rounded-full",

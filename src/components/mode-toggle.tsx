@@ -45,7 +45,9 @@ export function ModeToggle() {
     }
 
     // No WebGL2: a plain circle wipe from the button.
-    await document.startViewTransition(apply).ready;
+    const wipe = document.startViewTransition(apply);
+    void wipe.finished.then(() => window.dispatchEvent(new Event("venom-flip")), () => {});
+    await wipe.ready;
 
     const { top, left, width, height } = ref.current.getBoundingClientRect();
     const x = left + width / 2;

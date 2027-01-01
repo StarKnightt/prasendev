@@ -557,6 +557,47 @@ export const DATA = {
       poster: "/projects/jeep-pass.webp",
     },
     {
+      title: "macOS in a tab",
+      tagline: "A whole macOS desktop in one HTML file. 30 apps, a dock that magnifies, a terminal and real weather.",
+      proof: "20K views on X",
+      href: "https://starknightt.github.io/macos-web/",
+      dates: "July 2026",
+      active: true,
+      group: "lab",
+      play: {
+        url: "https://starknightt.github.io/macos-web/",
+        mode: "external",
+        note: "Best on a computer, in Chrome or Safari.",
+      },
+      description:
+        "A macOS desktop that runs in a single HTML file, with no build step and no framework. It has 30 apps, windows you can drag and resize, a dock that magnifies, Spotlight, Launchpad, Control Centre, and light and dark looks. Some of it is live: the weather is the real forecast, Maps is a real map, Safari opens real pages, and the music is played by code. Built with Claude Opus 5. Not affiliated with Apple.",
+      technologies: [
+        "Single HTML file",
+        "Vanilla JS",
+        "CSS",
+        "Web Audio API",
+        "Claude Opus 5",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://starknightt.github.io/macos-web/",
+          icon: <Icons.globe className="size-3" />,
+        },
+        {
+          type: "Source",
+          href: "https://github.com/StarKnightt/macos-web",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Launch post",
+          href: "https://x.com/prasenx/status/2082083608760926373",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/macos-web.webp",
+    },
+    {
       title: "Bottle Sea",
       tagline: "A drone flight over a turquoise sea that turns out to be inside a bottle on a windowsill.",
       proof: "21K views on X",
@@ -643,6 +684,86 @@ export const DATA = {
       image: "/projects/brick-world.webp",
       video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b1fa38b3b70eba95692d42f/main.mp4",
       poster: "/projects/brick-world.webp",
+    },
+    {
+      title: "The Last Meatball",
+      tagline: "You are the last meatball on the table and everybody is hungry. Survive the forks, the knives and the dog.",
+      proof: "16K views on X",
+      href: "https://starknightt.github.io/the-last-meatball/",
+      dates: "December 2026",
+      active: true,
+      group: "lab",
+      play: {
+        url: "https://starknightt.github.io/the-last-meatball/",
+        mode: "external",
+        note: "Needs a good graphics card. Mouse and keyboard, gamepad or one finger.",
+      },
+      description:
+        "You are the last meatball on the table. Roll from the first plate to the end of the table past forks, knives, spoons, chopsticks and a pizza wheel, then fall, get past the dog and out into the garden. Plates open only when somebody strikes at you, so you have to be the bait and leave late. Three.js, with CC0 scans for the food surfaces and CC0 recordings mixed into the sound. Built with Claude Opus 5.6 in Claude Code.",
+      technologies: [
+        "Three.js",
+        "WebGL2",
+        "Web Audio API",
+        "Claude Opus 5.6",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://starknightt.github.io/the-last-meatball/",
+          icon: <Icons.globe className="size-3" />,
+        },
+        {
+          type: "Source",
+          href: "https://github.com/StarKnightt/the-last-meatball",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Launch post",
+          href: "https://x.com/prasenx/status/2138284657296941544",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/last-meatball.webp",
+    },
+    {
+      title: "Glass House",
+      tagline: "A bright house by the sea where everything is made of glass, and you get to smash all of it.",
+      href: "https://starknightt.github.io/glass-house/",
+      dates: "December 2026",
+      active: true,
+      group: "lab",
+      play: {
+        url: "https://starknightt.github.io/glass-house/",
+        mode: "external",
+        note: "Mouse and keyboard on a computer with a good graphics card. Takes about 15 seconds to load.",
+      },
+      description:
+        "A white house by the sea, late in the morning. Nobody is home, and everything in it is glass: the vases, the piano, the fish, the doors, the chandelier. You break all of it, from the first wine glass to the last chain. The house, the light, the sea, the glass and the sound of it breaking are made in code, with no 3D models, images or sound files. Three.js. Built with Claude Opus 5.6 in Claude Code.",
+      technologies: [
+        "Three.js",
+        "WebGL2",
+        "Web Audio API",
+        "Procedural Generation",
+        "Claude Opus 5.6",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://starknightt.github.io/glass-house/",
+          icon: <Icons.globe className="size-3" />,
+        },
+        {
+          type: "Source",
+          href: "https://github.com/StarKnightt/glass-house",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Launch post",
+          href: "https://x.com/prasenx/status/2137180054262338024",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/glass-house.webp",
     },
     {
       title: "Mountain King",
@@ -1328,6 +1449,60 @@ export const DATA = {
       image: "/projects/you-taught-me-this.webp",
       video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b2fdd6d57ca6a51abcd7286/main.mp4",
       poster: "/projects/you-taught-me-this.webp",
+    },
+    {
+      title: "Moon Holiday, 1978",
+      tagline: "A family goes on vacation to the moon in 1978, and dad films everything.",
+      href: "https://x.com/prasenx/status/2137907159904162144",
+      dates: "December 2026",
+      active: true,
+      group: "lab",
+      film: true,
+      description:
+        "I asked Claude Opus 5.6 for an old home movie of a family vacation on the moon. They stay at a motel, lose the ice machine, play baseball and line up for the family photo. No camera and no AI video model: the suits, the people, the motel and the car are made by scripts in Blender, the Earth is a public domain NASA picture, and the projector sound is synthetic.",
+      technologies: [
+        "Blender",
+        "Python",
+        "FFmpeg",
+        "Claude Opus 5.6",
+      ],
+      links: [
+        {
+          type: "Watch full video on X",
+          href: "https://x.com/prasenx/status/2137907159904162144",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/moon-holiday.webp",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b36b40cac5491fa4d33b0cf/main.mp4",
+      poster: "/projects/moon-holiday.webp",
+    },
+    {
+      title: "Faster Years",
+      tagline: "Why every year feels faster than the last one, told by the light through a window.",
+      href: "https://x.com/prasenx/status/2138640372767310079",
+      dates: "December 2026",
+      active: true,
+      group: "lab",
+      film: true,
+      description:
+        "A 70-second film for New Year's Eve about why the years speed up. One afternoon took forever when you were small, then the birthdays start to run. The words are the light and shadow in each room. I asked Claude Opus 5.6 to make it, and every scene is modelled, lit and animated by scripts in Blender, with CC0 surface textures and CC0 recordings of real instruments. No AI video model.",
+      technologies: [
+        "Blender",
+        "Python",
+        "FFmpeg",
+        "Claude Opus 5.6",
+      ],
+      links: [
+        {
+          type: "Watch full video on X",
+          href: "https://x.com/prasenx/status/2138640372767310079",
+          icon: <Icons.x className="size-3" />,
+        },
+      ],
+      image: "/projects/faster-years.webp",
+      video: "https://video.gumlet.io/6745e593080b60408ca085f7/6b36b40c07ea664f178fcba9/main.mp4",
+      poster: "/projects/faster-years.webp",
     },
     {
       title: "Oil River",
