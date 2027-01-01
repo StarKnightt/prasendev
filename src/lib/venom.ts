@@ -13,7 +13,9 @@
  *   2. the dark background, only where the goo is thick enough to hide its edge
  *   3. the goo, on a WebGL canvas, which fades out once it has settled
  *   4. the content: the dark version where there is goo, the light one elsewhere
- *   5. a few claws that hook over the edges of the pictures, copied from the canvas
+ *   5. pictures, cards and headings, each lifted out by itself so it can shudder
+ *      while the goo goes over it, and cut into dark and light just like the rest
+ *   6. a few claws that hook over the edges of the pictures, copied from the canvas
  * All of it is worked out from one clock, so the layers can't drift apart.
  */
 
@@ -34,6 +36,12 @@ const RAMP = 0.8; // ...and how long until it swells at full speed
 const GRIP = 14; // px drawn outside a picture, where its claws come up from the page
 const PICTURES = "img, video, iframe";
 const KEEP_CLEAR = "nav, .fixed, [data-venom-clear]"; // never covered by a claw
+const SHAKY = "[data-venom-shake], .paper-card, .proof-stat, h1, h2"; // these shudder, and so do the pictures
+const MOST_SHAKY = 22; // at once
+const JOLT = 2.6; // px, how far the edge of something is thrown
+const MARGIN = 9; // cells around something that shudders, for what sticks out of it
+/** Sent when the goo has swallowed the profile picture. */
+export const FLIP_EVENT = "venom-flip";
 const CLICKABLE = "a[href], button, [role=button], input, summary";
 
 interface Segment {
@@ -68,6 +76,38 @@ interface Box {
 
 interface Picture extends Box {
   round: boolean;
+  /** What it moves with: its card, its frame, or just itself. */
+  frame: HTMLElement;
+}
+
+/** Something that shudders while the goo goes over it. */
+interface Shaker extends Box {
+  el: HTMLElement;
+  name: string;
+  /** The part of the arrival map around it, in cells. */
+  area: Area;
+  /** When the goo first touches it, and when it has gone under. */
+  first: number;
+  last: number;
+  /** The same, for everything in `area`. */
+  start: number;
+  end: number;
+  phase: number;
+  still: boolean;
+}
+
+interface Area {
+  i: number;
+  j: number;
+  cols: number;
+  rows: number;
+}
+
+/** How something is thrown right now: px, px and radians. */
+interface Jolt {
+  dx: number;
+  dy: number;
+  turn: number;
 }
 
 /** The claws on one picture. They reach in, hold on, and let go once the page is dark. */
@@ -78,6 +118,7 @@ interface Grab extends Box {
   hold: number;
   release: number;
   leave: number;
+  frame: HTMLElement;
 }
 
 interface Plan {
@@ -104,6 +145,7 @@ interface Plan {
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
+const ramp = (x: number) => smooth(Math.min(1, Math.max(0, x)));
 
 /** A slow creep, one heartbeat at a time, that closes in fast at the end. Maps 0..1 to 0..1. */
 const pace = (p: number) =>
@@ -434,7 +476,7 @@ function makePlan(w: number, h: number, ox: number, oy: number, pictures: Pictur
     const x = Math.max(0, Math.floor(pic.x - GRIP));
     const y = Math.max(0, Math.floor(pic.y - GRIP));
     grabs.push({
-      ...claws, hold, release, leave: Math.max(0.2, Math.min(1.5, end - release)), x, y,
+      ...claws, frame: pic.frame, hold, release, leave: Math.max(0.2, Math.min(1.5, end - release)), x, y,
       w: Math.min(w, Math.ceil(pic.x + pic.w + GRIP)) - x,
       h: Math.min(h, Math.ceil(pic.y + pic.h + GRIP)) - y,
     });
@@ -442,15 +484,16 @@ function makePlan(w: number, h: number, ox: number, oy: number, pictures: Pictur
   return { segments, bones, grabs, map: near, texels, cols, rows, end, fine, growth, turn: 2 * scale, open, clear, scale, web };
 }
 
-/** Outlines of everything at least `depth` px deep in goo, as an SVG path. */
-function outline(plan: Plan, time: number, depth: number, dx: number, dy: number) {
-  const { map, cols, rows, growth } = plan;
+/** Outlines of everything at least `depth` px deep in goo, as an SVG path. With `area`, only in there. */
+function outline(plan: Plan, time: number, depth: number, dx: number, dy: number, area?: Area) {
+  const { map, growth } = plan;
+  const { i: i0, j: j0, cols, rows } = area ?? { i: 0, j: 0, cols: plan.cols, rows: plan.rows };
   const limit = time - depth / growth;
   // A border of clean cells all round, so every outline closes.
   const W = cols + 2;
   const H = rows + 2;
   const val = (i: number, j: number) =>
-    i < 1 || j < 1 || i > cols || j > rows ? -0.5 * (CELL / growth) : limit - map[(j - 1) * cols + i - 1];
+    i < 1 || j < 1 || i > cols || j > rows ? -0.5 * (CELL / growth) : limit - map[(j0 + j - 1) * plan.cols + i0 + i - 1];
   // Marching squares. An edge is named after its top or left corner: even names
   // run across, odd names run down. next[a] = b joins two edges, goo on the right.
   const next = new Int32Array(W * H * 2).fill(-1);
@@ -503,7 +546,7 @@ function outline(plan: Plan, time: number, depth: number, dx: number, dy: number
     const down = edge & 1;
     const a = val(i, j);
     const t = a / (a - (down ? val(i, j + 1) : val(i + 1, j)));
-    return [(i - 1 + (down ? 0 : t)) * CELL + dx, (j - 1 + (down ? t : 0)) * CELL + dy];
+    return [(i0 + i - 1 + (down ? 0 : t)) * CELL + dx, (j0 + j - 1 + (down ? t : 0)) * CELL + dy];
   };
   const n = (v: number) => Math.round(v * 10) / 10;
   let path = "";
@@ -678,7 +721,7 @@ interface Engine {
   canvas: HTMLCanvasElement;
   /** The claws, for on top of the content. */
   claws: HTMLCanvasElement;
-  draw: (plan: Plan, time: number, body: [number, number, number]) => void;
+  draw: (plan: Plan, time: number, body: [number, number, number], jolts?: Map<HTMLElement, Jolt & Box>) => void;
   begin: (plan: Plan, w: number, h: number) => void;
 }
 
@@ -797,7 +840,7 @@ function createEngine(): Engine | null {
       gl.bindTexture(gl.TEXTURE_2D, arrivalTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, fullFloat ? gl.RG32F : gl.RG16F, plan.cols, plan.rows, 0, gl.RG, gl.FLOAT, plan.texels);
     },
-    draw(plan, time, body) {
+    draw(plan, time, body, jolts) {
       const { fine, growth, scale, web, open, clear } = plan;
       const reach = 6 / web; // more would overflow the texture where many veins meet
       let n = 0;
@@ -822,7 +865,7 @@ function createEngine(): Engine | null {
       const grabs = plan.grabs.map((g) => {
         const gone = smooth(Math.min(1, Math.max(0, (time - g.release) / g.leave)));
         const now = Math.min(time, g.hold) - gone * (g.hold - g.from);
-        return { now, frame: g, thick: add(g.bones, now, 1e9), lines: add(g.segments, now, 1e9) };
+        return { now, frame: g, jolt: jolts?.get(g.frame), thick: add(g.bones, now, 1e9), lines: add(g.segments, now, 1e9) };
       });
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, instances);
@@ -905,7 +948,19 @@ function createEngine(): Engine | null {
           if (!grab.lines[1]) continue;
           paint(grab);
           const at = onCanvas(grab.frame, false);
+          // They hang on to it, so they get thrown around with it.
+          if (grab.jolt) {
+            const { x, y, w, h, turn } = grab.jolt;
+            const cx = (x + w / 2) * sx;
+            const cy = (y + h / 2) * sy;
+            const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+            clawsInk.setTransform(
+              cos, sin, -sin, cos,
+              cx - cos * cx + sin * cy + grab.jolt.dx * sx, cy - sin * cx - cos * cy + grab.jolt.dy * sy,
+            );
+          }
           clawsInk.drawImage(canvas, ...at, ...at);
+          clawsInk.resetTransform();
         }
         gl.disable(gl.SCISSOR_TEST);
       }
@@ -957,7 +1012,9 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
   const box = button.getBoundingClientRect();
   const root = document.documentElement;
   const spreading = mode === "spread";
-  const plan = makePlan(w, h, box.left + box.width / 2, box.top + box.height / 2, ...findPictures(content, w, h));
+  const [pictures, keepClear] = findPictures(content, w, h);
+  const plan = makePlan(w, h, box.left + box.width / 2, box.top + box.height / 2, pictures, keepClear);
+  const shakers = findShakers(content, pictures, plan, w, h);
   const start = content.getBoundingClientRect();
   const body = darkInk();
 
@@ -969,6 +1026,10 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
 
   // Lifted out of the page, so the goo can pass underneath.
   content.style.viewTransitionName = "venom-content";
+  for (const { el, name, still } of shakers) {
+    el.style.setProperty("view-transition-name", name);
+    el.style.setProperty("view-transition-class", still ? "venom-above" : "venom-shaker");
+  }
   // The site draws its own mouse pointer; keep it on top of everything.
   const pointer = document.querySelector<HTMLElement>("[data-smooth-cursor]");
   if (pointer) pointer.style.viewTransitionName = "smooth-cursor";
@@ -995,6 +1056,10 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
     animations.forEach((animation) => animation.cancel());
     content.style.viewTransitionName = "";
     if (pointer) pointer.style.viewTransitionName = "";
+    for (const { el } of shakers) {
+      el.style.removeProperty("view-transition-name");
+      el.style.removeProperty("view-transition-class");
+    }
     canvas.remove();
     claws.remove();
     root.classList.remove("venom-recede", "venom-live");
@@ -1029,23 +1094,67 @@ function run(goo: Engine, content: HTMLElement, button: HTMLElement, mode: Venom
       if (done) return;
       const dark = spreading ? "new" : "old";
       const light = spreading ? "old" : "new";
-      const clip = (layer: string) => {
+      const animate = (layer: string, keyframes: PropertyIndexedKeyframes = { clipPath: ["none", "none"] }) => {
         const animation = root.animate(
-          { clipPath: ["none", "none"] },
+          keyframes,
           { duration: spreading ? SPREAD_MS : RECEDE_MS, fill: "both", pseudoElement: `::view-transition-${layer}` },
         );
         animations.push(animation);
         return animation.effect as KeyframeEffect;
       };
-      const darkPage = clip(`${dark}(root)`);
-      const darkContent = clip(`${dark}(venom-content)`);
-      const lightContent = clip(`${light}(venom-content)`);
+      const darkPage = animate(`${dark}(root)`);
+      const darkContent = animate(`${dark}(venom-content)`);
+      const lightContent = animate(`${light}(venom-content)`);
       const set = (effect: KeyframeEffect, clipPath: string) => effect.setKeyframes({ clipPath: [clipPath, clipPath] });
+      const shaking = shakers.map((shaker) => ({
+        shaker,
+        dark: animate(`${dark}(${shaker.name})`),
+        light: animate(`${light}(${shaker.name})`),
+        pair: shaker.still ? null : animate(`image-pair(${shaker.name})`, { transform: ["none", "none"] }),
+        // Clean, being swallowed, or gone under. Only the middle one needs work.
+        stage: -1,
+        resting: true,
+      }));
+      const jolts = new Map<HTMLElement, Jolt & Box>();
+      const swallowed = shaking.find(({ shaker }) => shaker.el.dataset.venomShake === "flip")?.shaker;
+      let flipped = false;
+
+      const shake = (time: number, seconds: number) => {
+        jolts.clear();
+        for (const item of shaking) {
+          const { shaker, pair } = item;
+          const depth = time - plan.turn / plan.growth;
+          const stage = depth < shaker.start ? 0 : depth > shaker.end + 1 / plan.growth ? 2 : 1;
+          if (stage === 1) {
+            const at = shaker.el.getBoundingClientRect();
+            set(item.dark, inside(outline(plan, time, plan.turn, -at.left, -at.top, shaker.area)));
+            set(item.light, outside(outline(plan, time, plan.turn + 0.8, -at.left, -at.top, shaker.area)));
+          } else if (stage !== item.stage) {
+            set(item.dark, stage ? "none" : inside(""));
+            set(item.light, stage ? inside("") : "none");
+          }
+          item.stage = stage;
+          if (!pair) continue;
+          const jolt = joltAt(shaker, time, seconds, plan);
+          if (jolt) {
+            const transform = `translate(${jolt.dx.toFixed(2)}px, ${jolt.dy.toFixed(2)}px) rotate(${jolt.turn.toFixed(5)}rad)`;
+            pair.setKeyframes({ transform: [transform, transform] });
+            jolts.set(shaker.el, { ...jolt, x: shaker.x, y: shaker.y, w: shaker.w, h: shaker.h });
+          } else if (!item.resting) pair.setKeyframes({ transform: ["none", "none"] });
+          item.resting = !jolt;
+        }
+        // Only once it is on the new side of the page: the old side is a still picture.
+        if (swallowed && !flipped && (spreading ? time > swallowed.last + 0.05 : time < swallowed.first)) {
+          flipped = true;
+          window.dispatchEvent(new Event(FLIP_EVENT));
+        }
+      };
 
       const draw = () => {
         const p = darkPage.getComputedTiming().progress ?? 1;
         const time = pace(spreading ? p : 1 - p) * plan.end;
-        goo.draw(plan, time, body);
+        shake(time, (p * (spreading ? SPREAD_MS : RECEDE_MS)) / 1000);
+        goo.draw(plan, time, body, jolts);
         // Mobile browsers snapshot the strip under the URL bar too, so ask where
         // our canvas ended up and shift the background's clip by the same amount.
         const shift = new DOMMatrix(getComputedStyle(root, "::view-transition-group(venom)").transform);
@@ -1074,10 +1183,12 @@ function findPictures(content: HTMLElement, w: number, h: number): [Picture[], B
     if (el.closest("nav, [aria-hidden=true], .fixed")) continue;
     // Use the frame it is cropped to, and see whether that is a circle.
     let round = false;
+    let frame = el;
     for (let up: HTMLElement | null = el; up && up !== content; up = up.parentElement) {
       const style = getComputedStyle(up);
       const box = up.getBoundingClientRect();
       if (up === el || style.overflowX !== "visible") {
+        frame = up;
         left = Math.max(left, box.left);
         top = Math.max(top, box.top);
         right = Math.min(right, box.right);
@@ -1086,7 +1197,7 @@ function findPictures(content: HTMLElement, w: number, h: number): [Picture[], B
         round ||= radius >= (style.borderTopLeftRadius.endsWith("%") ? 50 : Math.min(box.width, box.height) / 2);
       }
     }
-    const pic = { x: left, y: top, w: right - left, h: bottom - top, round };
+    const pic = { x: left, y: top, w: right - left, h: bottom - top, round, frame: el.closest<HTMLElement>("[data-venom-shake]") ?? frame };
     if (Math.min(pic.w, pic.h) < 88) continue;
     // Two in the same frame, like the two sides of the profile picture.
     if (pictures.some((o) => Math.abs(o.x - pic.x) + Math.abs(o.y - pic.y) + Math.abs(o.w - pic.w) < 12)) continue;
@@ -1098,6 +1209,87 @@ function findPictures(content: HTMLElement, w: number, h: number): [Picture[], B
     if (b.width) keepClear.push({ x: b.left - 14, y: b.top - 14, w: b.width + 28, h: b.height + 28 });
   }
   return [pictures, keepClear];
+}
+
+/** Everything on screen that should shudder, and the menus that must stay on top of it. */
+function findShakers(content: HTMLElement, pictures: Picture[], plan: Plan, w: number, h: number): Shaker[] {
+  // Without classes for the layers, they can't be put in the right order.
+  if (!CSS.supports("view-transition-class", "a")) return [];
+  const menus = Array.from(content.querySelectorAll<HTMLElement>(".fixed")).filter((el) => !el.closest("[data-smooth-cursor]"));
+  const found = new Set([...pictures.map((p) => p.frame), ...content.querySelectorAll<HTMLElement>(SHAKY)]);
+  // A heading in a card moves with the card.
+  const outermost = (el: HTMLElement, all: { has: (el: HTMLElement) => boolean }) => {
+    for (let up = el.parentElement; up && up !== content; up = up.parentElement) if (all.has(up)) return false;
+    return true;
+  };
+  const visible = (el: HTMLElement) => {
+    const b = el.getBoundingClientRect();
+    if (!b.width || !b.height || b.right < 0 || b.bottom < 0 || b.left > w || b.top > h || !el.checkVisibility()) return false;
+    // Lifted out, it would lose the fade of whatever it is in.
+    for (let up: HTMLElement | null = el; up && up !== content; up = up.parentElement) {
+      const style = getComputedStyle(up);
+      if (Number(style.opacity) < 0.99 || style.filter !== "none") return false;
+    }
+    return true;
+  };
+  const make = (el: HTMLElement, n: number, still: boolean): Shaker => {
+    const { left: x, top: y, width, height } = el.getBoundingClientRect();
+    const between = (v: number, most: number) => Math.min(most, Math.max(0, v));
+    const cells = (margin: number): Area => {
+      const i = between(Math.floor(x / CELL) - margin, plan.cols - 1);
+      const j = between(Math.floor(y / CELL) - margin, plan.rows - 1);
+      return {
+        i, j,
+        cols: between(Math.ceil((x + width) / CELL) + margin, plan.cols - 1) - i + 1,
+        rows: between(Math.ceil((y + height) / CELL) + margin, plan.rows - 1) - j + 1,
+      };
+    };
+    const reached = (area: Area) => {
+      let first = 1e9;
+      let last = 0;
+      for (let j = area.j; j < area.j + area.rows; j++) {
+        for (let i = area.i; i < area.i + area.cols; i++) {
+          const t = plan.map[j * plan.cols + i];
+          first = Math.min(first, t);
+          last = Math.max(last, t);
+        }
+      }
+      return [first, last];
+    };
+    const area = cells(MARGIN);
+    const [start, end] = reached(area);
+    const [first, last] = reached(cells(0));
+    return { el, name: `venom-${still ? "menu" : "shaker"}-${n}`, x, y, w: width, h: height, area, first, last, start, end, phase: rand(0, 6.28), still };
+  };
+  const shaky = [...found].filter((el) => {
+    const b = el.getBoundingClientRect();
+    // Something as big as the screen would shake the whole page.
+    if (b.width * b.height > w * h * 0.6 || el.closest("nav, .fixed") || el.querySelector(".fixed")) return false;
+    return outermost(el, found) && visible(el);
+  });
+  const lifted = shaky.slice(0, MOST_SHAKY).map((el, n) => make(el, n, false));
+  if (!lifted.length) return lifted;
+  const fixed = new Set(menus);
+  return [...lifted, ...menus.filter((el) => outermost(el, fixed) && visible(el)).map((el, n) => make(el, n, true))];
+}
+
+/** How something is thrown at this moment: a tremble while the veins feel for it, then a struggle, in fits. */
+function joltAt(shaker: Shaker, time: number, seconds: number, plan: Plan): Jolt | null {
+  const { first, last, phase, w, h } = shaker;
+  const tremble = 0.25 * ramp((time - first + 1.5) / 0.5);
+  const struggle = ramp((time - first + 0.45) / 0.5);
+  const over = (1 - ramp((time - last) / 0.45)) * ramp((plan.end - time) / 0.2) * ramp(time / 0.2);
+  const fits = 0.35 + 0.65 * Math.max(0, Math.sin(seconds * 9.5 + phase)) ** 0.7;
+  const force = Math.max(tremble, struggle * fits) * over;
+  if (force < 0.02) return null;
+  const wave = (hz: number, shift: number) =>
+    (Math.sin(seconds * hz * 6.283 + phase * shift) + 0.5 * Math.sin(seconds * hz * 1.63 * 6.283 + phase * shift * 2.3)) / 1.5;
+  const throwBy = JOLT * plan.scale * force;
+  return {
+    dx: throwBy * wave(8.7, 1), dy: throwBy * 0.7 * wave(7.9, 1.7),
+    // The far end of anything, wide or small, swings about as far.
+    turn: (throwBy * wave(6.8, 2.9)) / (Math.max(w, h) / 2),
+  };
 }
 
 /** The dark theme's page colour, whichever theme is showing. */

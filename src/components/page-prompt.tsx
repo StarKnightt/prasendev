@@ -5,7 +5,7 @@ import { DATA, type Project } from "@/data/resume";
 
 const PROJECTS: readonly Project[] = DATA.projects;
 const LAB = PROJECTS.filter((p) => p.group === "lab");
-const GAMES = LAB.filter((p) => !p.film && !p.art).length; // same count the Lab page shows
+const GAMES = LAB.filter((p) => !p.film && !p.art).length; // all years on the Lab page
 const VIDEOS = LAB.filter((p) => p.film || p.art).length;
 const APPS = PROJECTS.filter((p) => (p.group ?? "products") === "products").length;
 

@@ -25,13 +25,23 @@
   z-index: 1;
 }
 
-/* ...except for the claws on the edges of pictures */
-::view-transition-group(venom-claws) {
+/* ...with the things that shake on top of the rest of it, */
+::view-transition-group(*.venom-shaker) {
   z-index: 2;
 }
 
-::view-transition-group(smooth-cursor) {
+/* then the claws on the edges of pictures, */
+::view-transition-group(venom-claws) {
   z-index: 3;
+}
+
+/* and the menus above them all */
+::view-transition-group(*.venom-above) {
+  z-index: 4;
+}
+
+::view-transition-group(smooth-cursor) {
+  z-index: 5;
 }
 
 ::view-transition-old(smooth-cursor) {
@@ -52,6 +62,19 @@
 .venom-live [data-venom-content] [class*="bg-background/30"] {
   background-color: hsl(var(--background) / .93) !important;
   transition: background-color .15s !important;
+}
+
+/* Its icons go back to their normal size first, so its light and dark halves match. */
+.venom-live [data-dock-icon] {
+  width: 40px !important;
+}
+
+.venom-live [data-dock-icon] > * {
+  transform: none !important;
+}
+
+:is(.venom-live, .venom-settle) :is([data-dock-icon], [data-dock-icon] > *) {
+  transition: width .13s ease-out, transform .13s ease-out !important;
 }
 
 .venom-settle [data-venom-content] :is(.paper-card, .bg-card, [class*="bg-card/"], [class*="bg-muted/40"], .bg-secondary:not(.absolute, .absolute *), [class*="bg-background/30"]) {

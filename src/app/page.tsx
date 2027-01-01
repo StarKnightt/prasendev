@@ -220,7 +220,7 @@ export default async function Page() {
                 </Reveal>
               </div>
               <Reveal delay={REVEAL_DELAY}>
-                <div className="profile-wrapper">
+                <div data-venom-shake="flip" className="profile-wrapper">
                   <FlipAvatar
                     src={DATA.avatarUrl}
                     hoverSrc={DATA.avatarHoverUrl}
